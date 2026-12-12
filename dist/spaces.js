@@ -74,7 +74,7 @@ function fixtures(o) {
     case 'barn':
       add('hay', -w + 12, -h + 15, 18, 23, 'market', 'Trade produce')
       add('hay', w - 12, -h + 15, 18, 23, 'kitchen', 'Barn kitchen')
-      add('desk', 0, -h + 7, 17, 8, 'kitchen', 'Prepare food')
+      add('desk', 0, -h + 7, 17, 8, 'ranch', 'Animal care')
       break
     case 'mill':
       add('millstone', 0, -h + 9, 18, 11, 'kitchen', 'Mill kitchen')
@@ -124,11 +124,12 @@ function operate(a) {
   target = a.building
   wait = 0.26
   if (a.action === 'eggs') {
-    if (target.collected >= day()) say('More eggs tomorrow')
+    let laid = collectCoop(target)
+    if (target.collected >= day()) say(laid ? 'Collected ' + laid + ' eggs from your hens' : 'More eggs tomorrow')
     else {
       inv.egg += 3
       target.collected = day()
-      say('Collected three fresh eggs')
+      say('Collected ' + (3 + laid) + ' fresh eggs')
       sound('pluck')
       inc('eggs', 3, 12)
     }
@@ -252,11 +253,11 @@ function focused() {
     return localStation(room) || room
   }
   if (classic) return getTarget()
-  if (a && inRange(a) && !['stump', 'drone', 'station'].includes(a.k)) return a
+  if (a && inRange(a) && !['drone', 'station'].includes(a.k)) return a
   let best = null,
     score = 40
   for (let o of objects) {
-    if (['stump', 'drone', 'lamp', 'fence'].includes(o.k)) continue
+    if (['drone', 'lamp', 'fence'].includes(o.k)) continue
     let d = near(o, p.x, p.y)
     if (d > 28) continue
     let t = atan2(o.y - p.y, o.x - p.x) - heading,
@@ -275,6 +276,12 @@ function actionHint(o) {
   if (o.k === 'station') return o.title
   if (isRoom(o)) return (inRoom(o, p.x, p.y) ? 'Leave ' : 'Enter ') + roomNames[o.k].toLowerCase()
   if (o.k === 'trader') return 'Talk to ' + villagers[o.v][0]
+  if (o.k === 'pet') return 'Pet ' + ranch().pet.name + (ranch().pet.petted === day() ? '' : ' ♥')
+  if (o.k === 'animal') {
+    if (o.wild) return 'Pet the yard hen'
+    let what = o.ready ? 'Collect ' + goods[livestock[o.kind][3]].toLowerCase() : 'Pet'
+    return what + ' · ' + o.name + (o.petted === day() ? '' : ' ♥')
+  }
   if (o.k === 'plot') {
     if (o.crop == null) return 'Plant'
     if (o.grow >= times[o.crop])
@@ -342,8 +349,8 @@ function tapView(u, v) {
   if (
     o &&
     o.k !== 'station' &&
-    !['drone', 'stump'].includes(o.k) &&
-    (!slot || (slot === 1 && ['rock', 'bush', 'tree'].includes(o.k)) || (slot === 3 && o.k === 'plot'))
+    o.k !== 'drone' &&
+    (!slot || (slot === 1 && ['rock', 'bush', 'tree', 'stump'].includes(o.k)) || (slot === 3 && o.k === 'plot'))
   ) {
     if (near(o, p.x, p.y) < 41) interact(o)
     else walkTo(o, o)

@@ -84,7 +84,7 @@ function drawActor(o) {
     p.y < y - 4 &&
     p.y > y - (k === 'tree' ? 86 : 82) &&
     abs(p.x - x) < (k === 'tree' ? 32 : bounds(o)[0] + 3) &&
-    ['tree', 'home', 'cabin', 'lodge', 'barn', 'shop', 'garage', 'mill', 'tower'].includes(k)
+    ['tree', 'home', 'cabin', 'lodge', 'barn', 'shop', 'garage', 'mill', 'tower', 'silo'].includes(k)
   if (fade) c.globalAlpha = 0.42
   if (k === 'tree') {
     let t = floor(v / 10)
@@ -154,9 +154,8 @@ function drawActor(o) {
       border(x - 11, y - 36, 23, 5, ink)
       box(x - 10, y - 35, (21 * o.hp) / o.life, 3, '#fa4c32')
     }
-  } else if (k === 'pet' || k === 'hen') {
-    oval(x, y - 1, 9, 3, '#46343a55')
-    flip(k === 'hen' ? 'hen' : 'dog', x, y - sin(elapsed * (k === 'hen' ? 5 : 10) + x) * 0.74, o.face < 0)
+  } else if (k === 'pet' || k === 'animal') {
+    drawCreature(o, x, y)
   } else {
     draw(k, x, y)
     if (homeKinds.includes(k) || ['garage', 'shop'].includes(k)) {
@@ -188,6 +187,18 @@ function drawActor(o) {
     }
   }
   if (fade) c.globalAlpha = 1
+}
+function drawCreature(o, x, y, s = 1) {
+  let q = pose(o),
+    name = o.k === 'pet' ? 'dog' : o.kind === 'chicken' ? 'hen' : o.kind,
+    big = o.kind === 'cow' || o.kind === 'sheep',
+    hop = q.happy > 0 ? abs(sin(elapsed * 12)) * 3 : q.walking ? abs(sin(elapsed * 10 + x)) * 0.8 : 0,
+    face = o.k === 'pet' ? o.face : q.face ?? (cos(q.a || 0) < 0 ? -1 : 1)
+  oval(x, y - 1, (big ? 13 : 9) * s, 3 * s, '#46343a55')
+  flip(name, x, y - hop * s, face < 0, s)
+  let top = y - (art[name].height + 3) * s
+  if (q.happy > 0) draw('heart', x, top - (1.7 - q.happy) * 9 * s, 0.42 * s)
+  else if (o.ready) draw(livestock[o.kind][3], x, top + sin(elapsed * 3) * 1.5, 0.5 * s)
 }
 function lighting() {
   let h = (S.clock / 60) % 24,
@@ -279,23 +290,6 @@ function paintClassic() {
     o.x > camX - 110 && o.x < camX + worldW + 110 && o.y > camY - 12 && o.y < camY + worldH + 140
   let list = objects.filter((o) => o !== room && visibleSprite(o))
   if (!room && !currentCar()) list.push({ x: p.x, y: p.y, k: 'player' })
-  if (!currentCar() && dog) list.push({ ...dog, k: 'pet' })
-  function chicken(x, y, n) {
-    list.push({
-      k: 'hen',
-      x: x + cos(elapsed * 0.56 + n) * 7,
-      y: y + sin(elapsed * 0.56 + n) * 4,
-      face: -sin(elapsed * 0.56 + n),
-    })
-  }
-  chicken(42, 51, 0)
-  chicken(56, 63, 2)
-  chicken(31, 72, 1)
-  for (let o of objects)
-    if (o.k === 'coop') {
-      chicken(o.x + 20, o.y + 9, 3)
-      chicken(o.x - 18, o.y + 13, 5)
-    }
   list.sort((a, b) => a.y - b.y)
   for (let o of list) if (visibleSprite(o)) drawActor(o)
   lighting()
@@ -369,8 +363,12 @@ function useClassicPoint(pt) {
     // Match the frontmost drawn sprite, including tall roofs and tree crowns.
     let sprite = objects
       .filter((t) => {
-        if (['drone', 'stump'].includes(t.k) || (kind && !['tree', 'bush', 'rock'].includes(t.k)))
-          return false
+        if (t.k === 'drone' || (kind && !['tree', 'bush', 'rock', 'stump'].includes(t.k))) return false
+        // Animals answer to taps on their bodies, so a dog by the door never hides the door.
+        if (t.k === 'pet' || t.k === 'animal') {
+          let big = t.kind === 'cow' || t.kind === 'sheep'
+          return abs(pt.x - t.x) < (big ? 13 : 7) && pt.y <= t.y + 3 && pt.y > t.y - (big ? 17 : 12)
+        }
         let w = max(t.k === 'tree' ? 25 : 10, bounds(t)[0])
         let h =
           t.k === 'tree'
@@ -422,6 +420,15 @@ function useRoomPoint(o, pt) {
     dy = pt.y - o.y
   if (dx <= doorWidth(o) + 4 && dy >= -2 && dy < 22) {
     walkBuilding(o)
+    return
+  }
+  let pal = objects.find(
+    (t) => (t.k === 'animal' || t.k === 'pet') && inRoom(o, t.x, t.y) && abs(pt.x - t.x) < 6 && abs(pt.y - t.y + 4) < 6,
+  )
+  if (pal) {
+    stopPath()
+    if (dist(pal, p) < 40) interact(pal)
+    else walkTo(pal, pal)
     return
   }
   let a = fixtures(o)
@@ -533,12 +540,16 @@ function drawClassicRoom(o) {
   if (path.length)
     for (let a of path) if (inRoom(o, a.x, a.y)) oval((a.x - o.x) * unit, (a.y - o.y) * unit, 1, 1, white)
   const actors = fixtures(o)
-    .concat({ k: 'player', x: p.x, y: p.y })
+    .concat(
+      { k: 'player', x: p.x, y: p.y },
+      objects.filter((a) => (a.k === 'animal' || a.k === 'pet') && inRoom(o, a.x, a.y)),
+    )
     .sort((a, b) => a.y - b.y)
   for (let a of actors) {
     const xx = round((a.x - o.x) * unit),
       yy = round((a.y - o.y) * unit)
-    if (a.k === 'player') {
+    if (a.k === 'animal' || a.k === 'pet') drawCreature(a, xx, yy, 0.9)
+    else if (a.k === 'player') {
       oval(xx, yy - 1, 9, 3, '#45262b88')
       flip('hero' + dir + (moving ? floor(walking) % 4 : 0), xx, yy, face < 0, 0.91)
     } else drawClassicFixture(a, xx, yy, unit, d)

@@ -291,7 +291,10 @@ function positionVisitor(o) {
         y = spot.y + round(r * sin((j * PI) / 8))
       if (
         terrain(x, y).water ||
-        objects.some((a) => a !== o && a.k !== 'drone' && near(a, x, y) < (isRoom(a) ? 14 : 12))
+        objects.some(
+          (a) =>
+            a !== o && !['drone', 'pet', 'animal'].includes(a.k) && near(a, x, y) < (isRoom(a) ? 14 : 12),
+        )
       )
         continue
       o.x = x

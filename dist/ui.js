@@ -111,6 +111,10 @@ const objActions = {
   rock: 'Mine',
   bush: 'Forage',
   bench: 'Craft',
+  stump: 'Clear stump',
+  bin: 'Ship goods',
+  silo: 'Check hay',
+  sprinkler: 'Sprinkler',
 }
 function hud() {
   document.body.classList.toggle('cutaway', classic && !!insideBuilding())
@@ -131,10 +135,18 @@ function hud() {
   }
   setText('hour', (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'))
   setText('day', 'Day ' + day())
+  // The farm goal leads. A finished radio chapter still announces itself.
   let q = mainQuest(),
-    ready = stat(q[3]) >= q[4]
-  setText('title', ready ? 'Quest complete!' : q[0])
-  setText('task', ready ? 'Claim reward' : q[1] + (q[4] > 1 ? '  ' + floor(stat(q[3])) + '/' + q[4] : ''))
+    ready = stat(q[3]) >= q[4],
+    g = farmGoal(),
+    have = min(g[4], floor(g[3]())),
+    grown = have >= g[4]
+  $('quest').dataset.do = !grown && ready ? 'journal' : 'farm'
+  setText('title', grown ? 'Farm goal complete!' : ready ? 'Quest complete!' : g[0])
+  setText(
+    'task',
+    grown || ready ? 'Claim reward' : g[1] + (g[4] > 1 ? '  ' + have.toLocaleString('en-US') + '/' + g[4].toLocaleString('en-US') : ''),
+  )
   let o = focused(),
     msg = actionHint(o)
   if ($('lookTip')) $('lookTip').hidden = !S.tutorial || !!mode || freeLook
@@ -229,6 +241,17 @@ function sound(k) {
   else if (k === 'bad') tone(180, 0.35, 0.29, 'triangle', 74)
   else if (k === 'chop') tone(138, 0.12, 0.37, 'triangle', 54)
   else if (k === 'motor') tone(45, 0.48, 0.1, 'sawtooth', 97)
+  else if (k === 'bark') {
+    tone(540, 0.07, 0.17, 'square', 330)
+    tone(580, 0.08, 0.15, 'square', 340, 0.14)
+  } else if (k === 'moo') tone(150, 0.75, 0.2, 'sawtooth', 104)
+  else if (k === 'baa') {
+    tone(430, 0.12, 0.12, 'triangle', 390)
+    tone(410, 0.32, 0.11, 'triangle', 360, 0.11)
+  } else if (k === 'cluck') {
+    tone(880, 0.05, 0.11, 'square', 620)
+    tone(820, 0.06, 0.09, 'square', 600, 0.09)
+  }
   else tone(k === 'pluck' ? 665 : 445, 0.14, 0.13, 'triangle', k === 'pluck' ? 944 : 531)
 }
 function audioFrame(dt) {
@@ -468,7 +491,18 @@ window.addEventListener('keydown', (e) => {
     else openMenu('pause')
     return
   }
-  let m = { g: 'magic', 7: 'magic', m: 'map', i: 'bag', j: 'journal', b: 'build', h: 'guide', c: 'craft' }[k]
+  let m = {
+    g: 'magic',
+    7: 'magic',
+    m: 'map',
+    i: 'bag',
+    j: 'journal',
+    b: 'build',
+    h: 'guide',
+    c: 'craft',
+    n: 'ranch',
+    k: 'farm',
+  }[k]
   if (m) {
     if (mode === m) closeMenu()
     else if (m !== 'build' || !currentCar()) openMenu(m)
@@ -533,6 +567,7 @@ const cost = (b) =>
 const titleCase = (k) => k[0].toUpperCase() + k.slice(1)
 const headerNames = {
   ...arcaneTitles,
+  ...ranchTitles,
   gear: 'Ranger gear',
   collection: 'River almanac',
   routes: 'Courier runs',
@@ -561,8 +596,9 @@ const headerNames = {
   supply: 'Supplies',
 }
 const navGroups = [
+  { farm: 'Farm', ranch: 'Animals', ship: 'Shipping', build: 'Build' },
   { bag: 'Bag', craft: 'Craft', profile: 'Ranger', seeds: 'Seeds' },
-  { journal: 'Story', jobs: 'Jobs', records: 'Radio', guide: 'Guide' },
+  { journal: 'Story', farm: 'Farm', jobs: 'Jobs', records: 'Radio', guide: 'Guide' },
   { pause: 'Options', guide: 'Guide', save: 'Saves' },
   { market: 'Sell', supply: 'Buy', jobs: 'Jobs', routes: 'Runs' },
   { map: 'Map', travel: 'Travel' },
@@ -579,6 +615,7 @@ const food = [
   ['fish', 'River stew', { fish: 1, carrot: 1 }, 4],
   ['wheat', 'Farmhouse toast', { egg: 1, wheat: 2 }, 5],
   ['pumpkin', 'Pumpkin soup', { pumpkin: 1, tomato: 1 }, 6],
+  ['milk', 'Farmhouse pancakes', { milk: 1, egg: 1, wheat: 1 }, 7],
 ]
 const shopOffers = [
   ['seed', 10, 12],
@@ -656,7 +693,7 @@ function openMenu(m, keep = false) {
     seasonName = ['Spring', 'Summer', 'Autumn', 'Winter'][season()]
   let funds =
     '<div class="split"><h3>' + locationLabel() + '</h3><strong>' + inv.coin + ' crowns</strong></div>'
-  html = Object.hasOwn(pages, m) ? pages[m]() : extraMenu(m)
+  html = Object.hasOwn(pages, m) ? pages[m]() : Object.hasOwn(ranchPages, m) ? ranchPages[m]() : extraMenu(m)
   if (m === 'pause') {
     html = card(
       locationLabel(),
@@ -714,6 +751,16 @@ function openMenu(m, keep = false) {
       btn('magic', 'Open grimoire', 'primary'),
     )
     const tips = [
+      [
+        'dog',
+        'Your farm',
+        'Pet your dog and every animal once a day to raise their hearts. Build a henhouse or barn, then order livestock from Animals (N). Animals graze on clear days and eat hay in rain and winter. Collect their produce each morning. Put goods in the shipping bin to be paid overnight. Press K for farm goals.',
+      ],
+      [
+        'sprinkler',
+        'Clearing land',
+        'Chopped trees leave stumps. Hit a stump twice with the axe or E to clear it and collect timber. Sprinklers water the eight fields around them. A silo gathers hay each morning.',
+      ],
       [
         'car00',
         'Driving',
@@ -809,6 +856,12 @@ function openMenu(m, keep = false) {
       magic().stock.reduce((a, b) => a + b, 0) + ' potions · ' + magic().dust + ' stardust',
       btn('brew', 'Potions') + btn('strains', 'Cuttings'),
     )
+    html += row(
+      'dog',
+      'Farm animals',
+      ranch().animals.length + ' animals · ' + inv.hay + ' hay',
+      btn('ranch', 'Animals') + btn('ship', 'Shipping'),
+    )
   } else if (m === 'profile') {
     let lv = level(),
       start = (lv - 1) ** 2 * 65,
@@ -845,6 +898,9 @@ function openMenu(m, keep = false) {
       ['tower', 'Signals restored', 'relay'],
       ['coin', 'Market income', 'sales'],
       ['book', 'Contracts completed', 'jobs'],
+      ['dog', 'Pets given', 'pet'],
+      ['bin', 'Crowns shipped', 'shipped'],
+      ['milk', 'Animal products', 'produce'],
     ]
       .map(([i, t, k]) => row(i, t, floor(stat(k)).toLocaleString('en-US')))
       .join('')
@@ -873,6 +929,12 @@ function openMenu(m, keep = false) {
       '</p>' +
       (ready ? btn('claim', 'Claim reward', 'primary') : btn('track', 'Track objective', 'primary')) +
       '</div>'
+    html += row(
+      'hoe',
+      'Farm goal · ' + farmGoal()[0],
+      farmGoal()[1],
+      btn('farm', 'Farm', 'primary'),
+    )
     html += row(
       'grimoire',
       'Wizard lessons',
@@ -1016,6 +1078,7 @@ function openMenu(m, keep = false) {
       btn('snack', 'Craft'),
     )
     html += row('gun', 'Supply pack', '30 rounds' + cost({ ore: 1, stone: 2 }), btn('ammo', 'Craft'))
+    html += row('hay', 'Bale hay', 'Three hay for your animals' + cost({ wheat: 1 }), btn('makeHay', 'Craft'))
     html +=
       '<h2>Permanent upgrades</h2><p>' +
       (workshop
@@ -1282,6 +1345,7 @@ $('upload').onchange = async (e) => {
     if (
       s.v !== 4 ||
       !validMagic(s.magic) ||
+      !validRanch(s.ranch) ||
       /[<>&\\]/.test(raw) ||
       !s.cars?.length ||
       !Array.isArray(s.built) ||
@@ -1346,7 +1410,7 @@ function doAction(command) {
   let [k, v] = command.split(':'),
     i = Number(v)
   if (k === 'slot6') return openMenu('magic')
-  if (wizardAction(k, i) || extraAction(k, v, i)) return
+  if (wizardAction(k, i) || extraAction(k, v, i) || ranchAction(k, v, i)) return
   if (k.startsWith('slot')) return select(Number(k.slice(4)))
   if (headerNames[k]) return openMenu(k)
   if (k === 'camera') return switchCamera()
@@ -1440,6 +1504,10 @@ function doAction(command) {
     return closeMenu()
   }
   if (k === 'dismantle') {
+    if (residents(target).length) {
+      say('Sell or rehome the animals living here first')
+      return
+    }
     if (homeKinds.includes(target.k)) delete S.decor[target.id]
     S.built = S.built.filter((o) => o !== target)
     for (let [k, n] of Object.entries(plans[target.k][1])) inv[k] += floor(n / 2)

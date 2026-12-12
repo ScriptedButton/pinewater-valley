@@ -21,6 +21,9 @@ const goods = {
   heart: 'Trail meal',
   gun: 'Rounds',
   box: 'Cargo',
+  milk: 'Milk',
+  wool: 'Wool',
+  hay: 'Hay',
 }
 const values = {
   wood: 2,
@@ -33,6 +36,8 @@ const values = {
   wheat: 8,
   pumpkin: 24,
   carrot: 6,
+  milk: 30,
+  wool: 55,
 }
 const id = (x, y) => x + ',' + y,
   dist = (a, b) => hypot(a.x - b.x, a.y - b.y),
@@ -183,11 +188,17 @@ function noise(x, y, m = 0) {
 function day() {
   return floor(S.clock / 1440) + 1
 }
+function rainingOn(d) {
+  return d > 1 && hash(d, 2, 13) < 0.24
+}
 function raining() {
-  return day() > 1 && hash(day(), 2, 13) < 0.24
+  return rainingOn(day())
+}
+function seasonOn(d) {
+  return floor((d - 1) / 8) % 4
 }
 function season() {
-  return floor((day() - 1) / 8) % 4
+  return seasonOn(day())
 }
 function biome(i, j) {
   return !i && !j
@@ -405,6 +416,10 @@ const sizes = {
   box: [10, 8],
   fire: [8, 5],
   car: [27, 15],
+  stump: [5, 4],
+  bin: [10, 11],
+  silo: [12, 20],
+  sprinkler: [3, 3],
 }
 function POIs(i, j) {
   let x = i * GRID,
@@ -603,6 +618,7 @@ function tryMove(o, x, y, d = 4, skip) {
 function resetMap() {
   chunks.clear()
   bots.clear()
+  stumps.clear()
   particles = []
   rounds = []
   p = S
@@ -634,7 +650,17 @@ function indexStructures() {
         constructionIndex.add(id(i, j))
   }
 }
+// Chopped trees leave a solid stump until it is cleared or the tree regrows.
+// A stump keeps its hit count between frames, so it stays its own object.
+const stumps = new Map()
+const stumpGone = (o) => S.removed[o.id + '~'] > S.time
+function stumpOf(o) {
+  let s = stumps.get(o.id)
+  if (!s) stumps.set(o.id, (s = { ...o, k: 'stump', tree: o.id }))
+  return s
+}
 function loadScene() {
+  ranch()
   indexStructures()
   // Keep the same playable area loaded when changing camera or zoom.
   // Leave extra space for the top-down camera looking ahead on the south path.
@@ -645,16 +671,19 @@ function loadScene() {
   for (let { objs } of area)
     for (let o of objs) {
       if (o.base && S.relays[o.base]) continue
+      // Ground cleared for a building leaves nothing behind.
       if (
-        S.removed[o.id] > S.time ||
-        (!o.base &&
-          ['tree', 'rock', 'bush', 'box'].includes(o.k) &&
-          constructionIndex.has(id(floor(o.x / 16), floor(o.y / 16))) &&
-          S.built.some((a) => a.k !== 'plot' && (near(a, o.x, o.y) < 6 || blocksDoor(a, o))))
-      ) {
-        if (o.k === 'tree') objects.push({ ...o, k: 'stump' })
+        !o.base &&
+        ['tree', 'rock', 'bush', 'box'].includes(o.k) &&
+        constructionIndex.has(id(floor(o.x / 16), floor(o.y / 16))) &&
+        S.built.some((a) => a.k !== 'plot' && (near(a, o.x, o.y) < 6 || blocksDoor(a, o)))
+      )
+        continue
+      if (S.removed[o.id] > S.time) {
+        if (o.k === 'tree' && !stumpGone(o)) objects.push(stumpOf(o))
         continue
       }
+      stumps.delete(o.id)
       if (o.k === 'drone') {
         if (!bots.has(o.id)) {
           let rank = o.v === 3 && o.base ? 2 : o.v % 3 === 2 ? 1 : 0,
@@ -669,7 +698,10 @@ function loadScene() {
   objects.push(
     ...S.built.filter((o) => abs(o.x - p.x) < radiusX + 90 && abs(o.y - p.y) < radiusY + 115),
     ...S.cars.filter((o) => dist(o, p) < 2 * (radiusX + radiusY)),
+    ...S.ranch.animals.filter((o) => abs(o.x - p.x) < radiusX + 90 && abs(o.y - p.y) < radiusY + 115),
   )
+  if (!currentCar()) objects.push(dog)
+  if (hypot(p.x, p.y) < 420) objects.push(...yardHens)
   solids = objects.filter((o) => sizes[o.k])
   for (let o of objects) if (o.k === 'trader') positionVisitor(o)
 }
