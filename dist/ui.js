@@ -97,6 +97,7 @@ const objActions = {
   lodge: 'Enter lodge',
   shop: 'Trade',
   trader: 'Trade',
+  pet: 'Pet dog',
   garage: 'Garage',
   fire: 'Campfire',
   tower: 'Radio tower',
@@ -130,7 +131,8 @@ function hud() {
     $('weather').dataset.now = w
   }
   setText('hour', (h % 12 || 12) + ':' + String(m).padStart(2, '0') + (h < 12 ? ' AM' : ' PM'))
-  setText('day', 'Day ' + day())
+  setText('day', shortDate(day()))
+  setText('postCount', unreadLetters() || (riverNight() && almanac().played !== day() ? '♪' : ''))
   let q = mainQuest(),
     ready = stat(q[3]) >= q[4]
   setText('title', ready ? 'Quest complete!' : q[0])
@@ -180,9 +182,9 @@ function hud() {
   if (fishing) {
     $('fishing').innerHTML =
       'Reel inside the green zone<div><i style="left:' +
-      (fishing.m - 0.106 - 0.02 * up('angler')) * 100 +
+      (fishing.m - fishingWindow()) * 100 +
       '%;width:' +
-      (21.2 + 4 * up('angler')) +
+      200 * fishingWindow() +
       '%"></i><i style="width:4px;background:white;left:' +
       fishing.loc * 100 +
       '%"></i></div>'
@@ -468,7 +470,18 @@ window.addEventListener('keydown', (e) => {
     else openMenu('pause')
     return
   }
-  let m = { g: 'magic', 7: 'magic', m: 'map', i: 'bag', j: 'journal', b: 'build', h: 'guide', c: 'craft' }[k]
+  if (mode === 'songs' && /^[1-5]$/.test(k)) return doAction('bell:' + k)
+  let m = {
+    n: 'today',
+    g: 'magic',
+    7: 'magic',
+    m: 'map',
+    i: 'bag',
+    j: 'journal',
+    b: 'build',
+    h: 'guide',
+    c: 'craft',
+  }[k]
   if (m) {
     if (mode === m) closeMenu()
     else if (m !== 'build' || !currentCar()) openMenu(m)
@@ -533,6 +546,7 @@ const cost = (b) =>
 const titleCase = (k) => k[0].toUpperCase() + k.slice(1)
 const headerNames = {
   ...arcaneTitles,
+  ...valleyTitles,
   gear: 'Ranger gear',
   collection: 'River almanac',
   routes: 'Courier runs',
@@ -567,6 +581,7 @@ const navGroups = [
   { market: 'Sell', supply: 'Buy', jobs: 'Jobs', routes: 'Runs' },
   { map: 'Map', travel: 'Travel' },
   arcanePages,
+  valleyTabs,
 ]
 let backMode = '',
   pendingSave = null,
@@ -642,6 +657,7 @@ function openMenu(m, keep = false) {
   release()
   $('cover').hidden = false
   $('heading').textContent = headerNames[m]
+  $('menu').classList.toggle('valley', Object.hasOwn(valleyTitles, m))
   $('menu').classList.toggle('arcane', Object.hasOwn(arcaneTitles, m))
   let nav = navGroups.find((g) => g[backMode] && g[m]) || navGroups.find((g) => g[m]) || {}
   if (m === 'jobs' && marketOpen) nav = navGroups[3]
@@ -656,7 +672,11 @@ function openMenu(m, keep = false) {
     seasonName = ['Spring', 'Summer', 'Autumn', 'Winter'][season()]
   let funds =
     '<div class="split"><h3>' + locationLabel() + '</h3><strong>' + inv.coin + ' crowns</strong></div>'
-  html = Object.hasOwn(pages, m) ? pages[m]() : extraMenu(m)
+  html = Object.hasOwn(valleyPages, m)
+    ? valleyPages[m]()
+    : Object.hasOwn(pages, m)
+      ? pages[m]()
+      : extraMenu(m)
   if (m === 'pause') {
     html = card(
       locationLabel(),
@@ -747,7 +767,7 @@ function openMenu(m, keep = false) {
       [
         'map',
         'Navigation',
-        'Tap the minimap or press M. Mark a destination or choose Travel to revisit towns. Esc pauses. I opens your bag, J your journal, B the build menu, C the workshop and Q eats a meal.',
+        'Press N for your almanac. Tap the minimap or press M. Mark a destination or choose Travel to revisit towns. Esc pauses. I opens your bag, J your journal, B the build menu, C the workshop and Q eats a meal.',
       ],
       [
         'home',
@@ -803,6 +823,7 @@ function openMenu(m, keep = false) {
       'Visit the red mailbox by your farmhouse to sell, buy and fill contracts. A workbench at camp unlocks advanced upgrades.',
       btn('guide', 'Field guide') + btn('map', 'Map') + btn('gear', 'Gear') + btn('collection', 'Fish log'),
     )
+    html += row('sealed', 'Valley almanac', 'Birthdays, letters and Riverlights · N', btn('today', 'Open'))
     html += row(
       'grimoire',
       'Field grimoire',
@@ -873,6 +894,7 @@ function openMenu(m, keep = false) {
       '</p>' +
       (ready ? btn('claim', 'Claim reward', 'primary') : btn('track', 'Track objective', 'primary')) +
       '</div>'
+    html += row('sealed', 'Valley almanac', 'Birthdays, letters and Riverlights · N', btn('today', 'Open'))
     html += row(
       'grimoire',
       'Wizard lessons',
@@ -996,7 +1018,9 @@ function openMenu(m, keep = false) {
       row('cauldron', 'Alchemy', 'Brew potions for the valley.', btn('brew', 'Brew')) +
       '<h2>Cooking</h2>' +
       food
-        .map(([k, n, b, v], i) => row(k, n, v + ' trail meals' + cost(b), btn('cook:' + i, 'Cook')))
+        .map(([k, n, b, v], i) =>
+          row(k, n, v + Number(keepsake(2)) + ' trail meals' + cost(b), btn('cook:' + i, 'Cook')),
+        )
         .join('')
   } else if (m === 'craft') {
     let workshop = !!insideBuilding() || objects.some((o) => o.k === 'bench' && near(o, p.x, p.y) < 50)
@@ -1033,7 +1057,10 @@ function openMenu(m, keep = false) {
       )
       .join('')
   } else if (m === 'market') {
-    html = funds + '<p>Local prices change every morning.</p>'
+    html =
+      funds +
+      row('sealed', 'Pinewater Post', unreadLetters() + ' unopened letters', btn('post', 'Letters')) +
+      '<p>Local prices change every morning.</p>'
     html += Object.keys(values)
       .map((k) =>
         row(
@@ -1095,7 +1122,9 @@ function openMenu(m, keep = false) {
   } else if (m === 'travel') {
     html = card(
       'Travel by bus',
-      'Travel to a discovered town for 15 crowns. Return to Pinewater for free. Your vehicle stays where you parked it.',
+      keepsake(4)
+        ? 'Ring your little copper bell. All rides are free.'
+        : 'Travel to a discovered town for 15 crowns. Return to Pinewater for free. Your vehicle stays where you parked it.',
       btn('trip:0,0', 'Pinewater Farm', 'primary'),
     )
     html += Object.entries(S.visited)
@@ -1242,6 +1271,10 @@ function setupAtlas() {
 }
 function replaceWorld(s) {
   S = s
+  moveFriendships()
+  giftReply = null
+  songDay = songProgress = 0
+  dog.happyUntil = 0
   target = null
   strain = offer = 0
   p = S
@@ -1282,6 +1315,7 @@ $('upload').onchange = async (e) => {
     if (
       s.v !== 4 ||
       !validMagic(s.magic) ||
+      !validAlmanac(s.almanac) ||
       /[<>&\\]/.test(raw) ||
       !s.cars?.length ||
       !Array.isArray(s.built) ||
@@ -1346,7 +1380,7 @@ function doAction(command) {
   let [k, v] = command.split(':'),
     i = Number(v)
   if (k === 'slot6') return openMenu('magic')
-  if (wizardAction(k, i) || extraAction(k, v, i)) return
+  if (valleyAction(k, i) || wizardAction(k, i) || extraAction(k, v, i)) return
   if (k.startsWith('slot')) return select(Number(k.slice(4)))
   if (headerNames[k]) return openMenu(k)
   if (k === 'camera') return switchCamera()
@@ -1404,7 +1438,7 @@ function doAction(command) {
       return
     }
     let o = S.visited[v] || Pt(0, 0)
-    if (v !== '0,0' && !spend({ coin: 15 })) return
+    if (v !== '0,0' && !keepsake(4) && !spend({ coin: 15 })) return
     p.x = o.x
     p.y = o.y
     loadScene()
@@ -1475,7 +1509,7 @@ function doAction(command) {
   if (k === 'ammo' && spend({ ore: 1, stone: 2 })) say(reward({ gun: 30 }))
   if (k === 'cook' && spend(food[i][2])) {
     inc('cook', 1, 9)
-    say(reward({ heart: food[i][3] }))
+    say(reward({ heart: food[i][3] + Number(keepsake(2)) }))
   }
   if (k === 'up' && up(v) < 3 && spend(upCost(v))) {
     S.up[v] = up(v) + 1

@@ -229,12 +229,15 @@ function lift(e) {
 }
 function visitorTag(o) {
   let e = effectOf(o)
-  return e >= 0 ? brews[e][5] : villagers[o.v][0] + (S.magic?.friends[o.id]?.asked === day() ? '' : '  !')
+  return e >= 0
+    ? brews[e][5]
+    : villagers[o.v][0] +
+        (birthday(o.v) ? ' ♥' : S.magic?.friends['neighbor' + o.v]?.asked === day() ? '' : '  !')
 }
 function drawVisitor(o) {
   let e = effectOf(o),
     x = o.x,
-    y = o.y - lift(e)
+    y = o.y - lift(e) - visitorBob(o)
   oval(x, o.y, 9, 3, '#3527416b')
   draw(visitorArt(o), x, y, e === 4 ? 0.5 : 1)
   if (e === 1 && sin(elapsed * 4) > -0.45) {
@@ -250,7 +253,7 @@ function visitorModel(o) {
   let e = effectOf(o),
     t = elapsed,
     col = villagers[o.v][2]
-  model(o.x, o.y, lift(e), atan2(p.y - o.y, p.x - o.x) - PI / 2, o)
+  model(o.x, o.y, lift(e) + visitorBob(o), atan2(p.y - o.y, p.x - o.x) - PI / 2, o)
   if (e === 0) {
     cub(0, 0, 2, 11, 7, 6, '#6abc3e')
     cub(0, 3, 2, 8, 2, 3, '#d6ee6e')

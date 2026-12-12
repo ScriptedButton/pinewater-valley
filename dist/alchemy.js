@@ -193,7 +193,7 @@ function brew(i) {
   return true
 }
 function friend(o) {
-  return (magic().friends[o.id] ||= {
+  return (magic().friends['neighbor' + o.v] ||= {
     trust: 0,
     asked: 0,
     attempts: 0,
@@ -205,7 +205,7 @@ function friend(o) {
   })
 }
 function effectOf(o) {
-  const f = S.magic?.friends[o.id]
+  const f = S.magic?.friends['neighbor' + o.v]
   return f && f.until > S.time ? f.effect : -1
 }
 function order(o) {
@@ -219,7 +219,10 @@ function order(o) {
 function rate(o, i, style = -1) {
   let f = friend(o),
     fit = style === villagers[o.v][3]
-  let chance = style === -1 ? 100 : min(100, (fit ? 88 : style === 0 ? 62 : 36) + f.trust * 4)
+  let chance =
+    style === -1
+      ? 100
+      : min(100, (fit ? 88 : style === 0 ? 62 : 36) + f.trust * 4 + (style === 2 && keepsake(1) ? 12 : 0))
   let price = round(
     brews[i][3] *
       (1 + 0.15 * magic().kettle + 0.04 * min(10, f.trust)) *
@@ -235,10 +238,11 @@ function speak(o) {
   if (f.talk !== day()) {
     f.trust++
     f.talk = day()
+    f.lines = 0
     study(4, 1)
     say('+1 friendship  ·  +1 stardust')
   }
-  f.lines = (f.lines % 3) + 1
+  f.lines++
 }
 function sellPotion(o, i, style = -1) {
   if (!available(o) || effectOf(o) >= 0 || !magic().stock[i] || style < -1 || style > 2) return false
@@ -273,52 +277,9 @@ function sellPotion(o, i, style = -1) {
   say(villagers[o.v][0] + '  ·  “' + brews[i][5] + '”  +' + price + ' crowns')
   return true
 }
-// Earlier saves can have a house right on a new visitor's spot.
-// Leave their identity at the original coordinates and find open ground nearby.
-const visitorLots = new WeakMap()
-function positionVisitor(o) {
-  let spot = visitorLots.get(o)
-  if (!spot) {
-    spot = { x: o.x, y: o.y }
-    visitorLots.set(o, spot)
-  }
-  if (spot.builds === S.built && spot.count === S.built.length) return
-  spot.builds = S.built
-  spot.count = S.built.length
-  for (let r = 0; r <= 168; r += 14)
-    for (let j = 0; j < (r ? 16 : 1); j++) {
-      const x = spot.x + round(r * cos((j * PI) / 8)),
-        y = spot.y + round(r * sin((j * PI) / 8))
-      if (
-        terrain(x, y).water ||
-        objects.some((a) => a !== o && a.k !== 'drone' && near(a, x, y) < (isRoom(a) ? 14 : 12))
-      )
-        continue
-      o.x = x
-      o.y = y
-      return
-    }
-}
 function localPeople() {
   return objects.filter((o) => o.k === 'trader').sort((a, b) => dist(p, a) - dist(p, b))
 }
 function visitorLine(o) {
-  let v = villagers[o.v],
-    f = friend(o),
-    e = effectOf(o),
-    want = order(o)
-  if (e >= 0) return brews[e][6]
-  if (f.declined === day())
-    return (
-      'I’ll pass on the pitch today. ' +
-      (want < 0 ? 'We can talk tomorrow.' : 'I’d still buy ' + brews[want][0] + ', though.')
-    )
-  if (f.talk === day() && f.lines) return [v[6], v[7], tastes[v[3]]][f.lines - 1]
-  if (want < 0)
-    return (
-      'Still thinking about that ' +
-      (brews[f.effect]?.[0] || 'drink') +
-      '. Come back tomorrow for a fresh order, or surprise me.'
-    )
-  return (want === v[4] ? v[5] : asks[want]) + ' Do you have any ' + brews[want][0] + '?'
+  return smallTalk(o)
 }

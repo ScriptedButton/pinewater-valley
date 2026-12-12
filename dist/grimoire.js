@@ -6,7 +6,7 @@ const arcaneTitles = {
   strains: 'Seed archive',
   stars: 'Night orchard',
   people: 'Valley folk',
-  talk: 'Potion trade',
+  talk: 'By the wayside',
   pitch: 'Make your pitch',
   study: 'Wizardry',
 }
@@ -361,7 +361,7 @@ function peopleBook() {
     card(
       'Today’s orders',
       'Orders pay 50% extra. Try a pitch for anything else. Each villager has a favorite approach. Visit after sunrise for new requests.',
-      btn('brew', 'Brew potions', 'primary') + btn('homebuyers', 'Mark farm'),
+      btn('brew', 'Brew potions', 'primary') + btn('friends', 'Friends') + btn('homebuyers', 'Mark farm'),
     ) +
     local
       .map((o, i) => {
@@ -406,8 +406,9 @@ function profilePanel(o, line) {
   )
 }
 function conversation() {
+  giftReply = null
   let o = target,
-    f = friend(o),
+    f = meetNeighbor(o),
     e = effectOf(o),
     want = order(o),
     m = magic()
@@ -415,6 +416,7 @@ function conversation() {
     profilePanel(o, visitorLine(o)) +
     '<div class="btns">' +
     btn('chat', f.talk === day() ? 'Keep talking' : 'Chat +1 ♥') +
+    (e < 0 ? socialButtons(o) : '') +
     btn('brew', 'Brew') +
     btn('market', 'Trade goods') +
     '</div>'
@@ -432,7 +434,12 @@ function conversation() {
     html += row(
       'bottle' + want,
       'Wanted · ' + brews[want][0],
-      brews[want][4] + ' ' + m.stock[want] + ' in bag.',
+      (want === villagers[o.v][4] ? villagers[o.v][5] : asks[want]) +
+        '<br>' +
+        brews[want][4] +
+        ' ' +
+        m.stock[want] +
+        ' in bag.',
       m.stock[want]
         ? btn('deliver:' + want, 'Sell ' + rate(o, want).price, 'primary')
         : btn('brew', 'Recipe'),
@@ -530,14 +537,17 @@ function wizardAction(k, i) {
       lightStar(i, starCost(i))
       break
     case 'homebuyers':
-      setWay(-20, -65, 'Mira')
+      locateNeighbor(0)
       return true
     case 'pin':
     case 'visit':
     case 'meet': {
       let o = localPeople()[i]
-      if (k === 'pin') setWay(o.x, o.y, villagers[o.v][0])
-      else if (k === 'meet' && available(o)) {
+      if (k === 'pin') {
+        setWay(o.x, o.y, villagers[o.v][0])
+        S.way.neighbor = o.v
+        save()
+      } else if (k === 'meet' && available(o)) {
         target = o
         openMenu('talk')
       } else {

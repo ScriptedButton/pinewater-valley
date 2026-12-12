@@ -4,6 +4,14 @@
 
 Explore a procedurally generated valley, grow crops, build a homestead and drive between towns. Switch between first-person 3D and the original top-down view wherever you are, including indoors and behind the wheel.
 
+## Life in the valley
+
+Open the envelope by the clock or press **N**. Read Granddad’s note, check tomorrow’s weather, then visit your neighbors. Each season lasts eight days. The calendar shows birthdays and evenings at the bridge.
+
+- **Friends** shows where each neighbor spends the day. They walk to new spots at noon, late afternoon and night, and find cover when it rains. Use **Walk over** nearby or mark a destination. If they are still under a potion’s spell, give them time to recover.
+- **Gifts and stories** start with a daily chat and a gift. Try petting the farm dog, then give the flower to Bea. Favorites count for two hearts and birthdays double a gift’s value. At two hearts, choose how a story ends. Check **Post** the next day for a letter and parcel, then visit at six hearts for a keepsake.
+- **Riverlights** takes place at the bridge east of the farm from 7 PM until midnight on days 1 and 5 of every season. From the farm, on foot and outside, you can skip ahead to the gathering. Tap the bells or press 1–5 in the sequence shown. The tune changes with the seasons and the choices you made with each neighbor. Mistakes cost nothing. Finish once each festival night for stardust and a lantern release.
+
 ## Magic and the night orchard
 
 Press **G** or **7** to open the field grimoire. For a first sale, pick wheat and a tomato from the starter field, brew Pondstep and check **People** for a buyer. Mira orders it on day one. Use **Walk over** to meet nearby villagers. Talk to them while a potion is active to hear how it feels.
@@ -36,6 +44,7 @@ Open [localhost:8000](http://localhost:8000/). No build step or package installa
 | Interact, enter or leave a vehicle | E |
 | Select a tool and use it | 1–6 and Space |
 | Open inventory, journal or map | I, J or M |
+| Open the valley almanac | N or the envelope by the clock |
 | Open the grimoire | G, 7 or the purple Magic book |
 | Repeat the bound spell | R, or Space with the wand equipped |
 | Pause | P |
@@ -44,11 +53,11 @@ To change the swipe direction, open **Pause → Options → Trackpad swipes** in
 
 ## Saves
 
-The game autosaves in the current browser. Existing version 4 worlds keep their progress and gain a new magic record on first load. Both cameras use the same world, character, inventory and quest progress. To move a world between the hosted game and a local copy, export the save from **Pause → Saves** and import the JSON file on the other site.
+The game autosaves in the current browser. Existing version 4 worlds keep their progress and gain the almanac on first load. If a villager previously had separate friendships in different towns, their strongest friendship carries over. Both cameras use the same world, character, inventory and quest progress. To move a world between the hosted game and a local copy, export the save from **Pause → Saves** and import the JSON file on the other site.
 
 ## Tests
 
-Run `npm test` from the repository root with Node.js and npm. The tests use built-in Node modules and exercise gameplay, building interiors, camera switching, trackpad gestures save compatibility, spell effects, villager sales, crop upgrades and multi-chart progression.
+Run `npm test` from the repository root with Node.js and npm. The tests use built-in Node modules and exercise gameplay, building interiors, camera switching, trackpad gestures, save compatibility, spell effects, villager sales, crop upgrades multi-chart progression, daily schedules, birthdays, all story branches, gifts, the dog and Riverlights.
 
 ## Source layout
 
@@ -60,6 +69,7 @@ Run `npm test` from the repository root with Node.js and npm. The tests use buil
 | `dist/engine.js`, `dist/models.js`, `dist/render.js` | First-person software renderer, 3D models and main loop |
 | `dist/magic.js`, `dist/alchemy.js` | Rarities, grafts, spells, wizard progression, potion trade and dialogue |
 | `dist/grimoire.js`, `dist/wizard-art.js`, `dist/magic.css` | Magic menus, pixel art, villager models and effects |
-| `tests/` | Gameplay, camera and magic scenarios |
+| `dist/neighbors.js`, `dist/almanac.js`, `dist/seasonal-art.js`, `dist/valley.css` | Schedules, relationships, post, calendar and festivals |
+| `tests/` | Gameplay, camera, magic and friendship scenarios |
 
 Jersey 10, Nunito and Silkscreen are bundled with their respective SIL Open Font License files in `dist/`.

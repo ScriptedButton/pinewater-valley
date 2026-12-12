@@ -264,10 +264,24 @@ function eat() {
 function tickWorld(dt) {
   S.time += dt
   recharge(dt)
+  const wasFestival = riverNight()
   S.clock += dt * 3
+  if (!mode && !wasFestival && riverNight()) say('Riverlights at the farm bridge  ·  Open the almanac')
   if (weatherDay !== day()) {
     weatherDay = day()
-    say('Day ' + day() + '  ·  ' + (raining() ? 'Soft rain' : 'Clear skies'))
+    say(
+      seasons[season()] +
+        ' ' +
+        dateInSeason() +
+        '  ·  ' +
+        (festivalDay()
+          ? 'Riverlights at 7 PM'
+          : raining()
+            ? season() === 3
+              ? 'Snow flurries'
+              : 'Soft rain'
+            : 'Clear skies'),
+    )
     for (let k in S.removed) if (S.removed[k] < S.time) delete S.removed[k]
     if (weSeason !== season()) {
       weSeason = season()
@@ -505,6 +519,9 @@ function interact(o) {
     case 'plot':
       farm(o)
       break
+    case 'pet':
+      petDog()
+      break
     case 'trader':
       openMenu('talk')
       break
@@ -683,7 +700,7 @@ function catchFish() {
     sound('water')
     updateBar()
   } else {
-    let win = abs(fishing.loc - fishing.m) < 0.106 + 0.02 * up('angler')
+    let win = abs(fishing.loc - fishing.m) < fishingWindow()
     if (win) {
       let n = 1 + floor(Math.random() * (1 + up('angler')))
       inc('fish', n, 16)
@@ -880,12 +897,20 @@ function simulate(dt) {
     }
   }
   updateRoute()
+  if (S.way?.neighbor != null) {
+    let o = objects.find((a) => a.k === 'trader' && a.v === S.way.neighbor && dist(a, S.way) < 410)
+    if (o) {
+      S.way.x = o.x
+      S.way.y = o.y
+    }
+  }
   if (S.way && dist(p, S.way) < 40) {
     say('Reached ' + S.way.name)
     S.way = null
   }
   let sheltered = insideBuilding()
   for (let o of objects) {
+    if (o.k === 'trader') stroll(o, dt)
     if (o.shake) o.shake -= dt
     if (o.k !== 'drone') continue
     let d = dist(p, o),
@@ -961,7 +986,7 @@ function simulate(dt) {
   }
   audioFrame(dt)
 }
-let dog = { x: -34, y: 35, face: 1 }
+let dog = { k: 'pet', x: -34, y: 35, face: 1 }
 
 // Short click-to-walk routes avoid obstacles without interrupting manual controls.
 let path = [],
@@ -977,23 +1002,31 @@ function walkTo(pt, o) {
     interact(o)
     return
   }
-  let goal = o || pt,
-    visited = new Set(),
-    q = [{ x: p.x, y: p.y, g: 0, score: 0 }]
   let range = o?.k === 'trader' ? 34 : o ? 21 : 7
   let distance = (a) => (o ? near(o, a.x, a.y) : dist(a, pt))
+  const steps = pathFrom(p, distance, range)
+  if (!steps) {
+    say('Try an open path or use a bridge')
+    return
+  }
+  path = steps
+  destination = o || null
+}
+function pathFrom(start, distance, range) {
+  let visited = new Set(),
+    q = [{ x: start.x, y: start.y, g: 0, score: 0 }]
   for (let i = 0; i < 950 && q.length; i++) {
     let a = q.pop(),
       k = id(a.x, a.y)
     if (visited.has(k)) continue
     visited.add(k)
     if (distance(a) <= range) {
+      let steps = []
       while (a.prev) {
-        path.unshift(a)
+        steps.unshift(a)
         a = a.prev
       }
-      destination = o || null
-      return
+      return steps
     }
     for (let [dx, dy] of [
       [-8, 0],
@@ -1020,5 +1053,5 @@ function walkTo(pt, o) {
       q.splice(l, 0, b)
     }
   }
-  say('Try an open path or use a bridge')
+  return null
 }

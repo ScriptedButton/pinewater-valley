@@ -66,7 +66,13 @@ function bridge() {
 function drawNature() {
   if (!currentCar() && dog && !insideBuilding() && visible(dog.x, dog.y, 13)) {
     contactShadow(dog.x + 1, dog.y - 1, 14, 7, atan2(p.y - dog.y, p.x - dog.x))
-    model(dog.x, dog.y, abs(sin(elapsed * 7)) * 0.35, atan2(p.y - dog.y, p.x - dog.x))
+    model(
+      dog.x,
+      dog.y,
+      abs(sin(elapsed * 7)) * (dog.happyUntil > elapsed ? 2.6 : 0.35),
+      atan2(p.y - dog.y, p.x - dog.x),
+      dog,
+    )
     dogModel()
   }
   function hen(x, y, t) {
@@ -280,6 +286,7 @@ function drawLayer(car, reflection) {
   nearbyHouses = objects.filter(isRoom)
   for (let a of area) patch(a)
   bridge()
+  if (riverNight()) floatLamps(false)
   for (let o of objects) {
     if (o === car) continue
     let { x, y, k } = o,
@@ -316,7 +323,8 @@ function drawLayer(car, reflection) {
 }
 function overlays(horizon) {
   if (!insideBuilding()) {
-    if (rainy) {
+    seasonalBreeze(0, 0, W, H)
+    if (rainy && season() !== 3) {
       c.fillStyle = '#ceefffa1'
       for (let j = 0; j < 180; j++) {
         let x = floor((j * 141 + elapsed * 60) % W),

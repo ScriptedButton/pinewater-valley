@@ -1,0 +1,348 @@
+#cornerButtons {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#letterbox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 58px;
+  height: 42px;
+  position: relative;
+  gap: 4px;
+}
+#letterbox b {
+  width: 27px;
+  height: 27px;
+}
+#letterbox kbd {
+  position: static;
+  font: 18px Jersey;
+  color: #ffe9b3;
+}
+#postCount:not(:empty) {
+  position: absolute;
+  right: -7px;
+  top: -9px;
+  font: 19px/18px Jersey;
+  color: white;
+  background: #c24954;
+  border: 2px solid #2a2032;
+  border-radius: 10px;
+  min-width: 21px;
+}
+#menu.valley {
+  width: min(590px, 100%);
+  background: linear-gradient(#273b42, #202634 410px);
+  box-shadow:
+    inset 0 0 0 2px #e0b376,
+    inset 0 0 0 5px #445555,
+    0 18px 46px #14132d7a;
+}
+.valley h1:before {
+  content: '❧';
+  color: #9bd5b2;
+  font-size: 26px;
+  margin-right: 10px;
+}
+#menu.valley #tabs button {
+  flex: 1;
+  padding-inline: 5px;
+}
+.valley .row {
+  background: #303a48;
+  border-color: #465160;
+}
+.valley .row .btns {
+  justify-content: flex-end;
+}
+.valley .row > div {
+  min-width: 0;
+}
+.valley .row > .btns {
+  min-width: fit-content;
+}
+.postcard {
+  position: relative;
+  isolation: isolate;
+  border: 2px solid #927052;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+.postcard img {
+  width: 100%;
+  height: auto;
+  min-height: 103px;
+  object-fit: cover;
+  object-position: 70%;
+}
+.postcard > div {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-direction: column;
+  background: linear-gradient(90deg, #18172bcc, #13162980 41%, transparent 70%);
+  text-shadow: 1px 2px #221c34;
+  padding: 0 4%;
+}
+.postcard h2 {
+  font-size: clamp(29px, 6vw, 41px);
+  color: #fff4d2;
+  max-width: 72%;
+  text-wrap: balance;
+}
+.postcard small,
+.letter small {
+  font: 12px Silk;
+  letter-spacing: 0.6px;
+  color: #ffd687;
+  margin-bottom: 4px;
+}
+.weatherLine {
+  font-size: 15px;
+  margin: 6px 0 8px;
+  text-align: center;
+  color: #d9eee4;
+}
+.calendar,
+.score,
+.album,
+.presents,
+.bells,
+.festivalLog {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 12px;
+}
+.calendar,
+.score {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+.calendar div,
+.score div,
+.album div {
+  background: #18252f;
+  border: 1px solid #47545a;
+  border-radius: 6px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 5px 0;
+  font: 22px/1 Jersey;
+}
+.calendar div.now {
+  background: #fbcb73;
+  border-color: #fff6c9;
+  color: #38293a;
+  box-shadow: 0 2px #9b6241;
+}
+.calendar b,
+.calendar span,
+.score b,
+.birthdays b,
+.festivalLog b {
+  width: 26px;
+  height: 28px;
+  text-align: center;
+}
+.birthdays,
+.birthdays span,
+.festivalLog span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.birthdays {
+  flex-wrap: wrap;
+  justify-content: space-evenly;
+  margin-bottom: 10px;
+  gap: 2px 12px;
+}
+.birthdays span,
+.festivalLog span {
+  font: 20px Jersey;
+  color: #ffdcaf;
+}
+.letter {
+  background: linear-gradient(110deg, #f7e0ad, #fff1cd 66%, #ecc786);
+  padding: clamp(18px, 4vw, 27px);
+  border: 4px double #936447;
+  border-radius: 5px;
+  color: #4a3040;
+  margin-bottom: 14px;
+  user-select: text;
+}
+.letter small {
+  color: #914635;
+}
+.letter h2 {
+  margin-top: 16px;
+  color: #6a3641;
+  font-size: 32px;
+}
+.letter p {
+  font:
+    18px/1.55 Georgia,
+    serif;
+  color: #482d34;
+}
+.letter h3 {
+  font-size: 31px;
+  text-align: right;
+  color: #75374a;
+}
+.rose {
+  color: #ffaabb;
+}
+.presents,
+.festivalLog {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#menu .presents button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  white-space: normal;
+  text-align: left;
+}
+.presents b {
+  width: 32px;
+  height: 32px;
+}
+.presents small {
+  margin-left: auto;
+}
+.storyText {
+  margin: 14px 3px;
+  font-size: 17px;
+  line-height: 1.55;
+  color: #ffeccc;
+}
+.storyText small {
+  color: #aee8d6;
+}
+.answers {
+  display: grid;
+  gap: 7px;
+}
+#menu .answers button {
+  white-space: normal;
+  background: #384f57;
+  border-color: #739084;
+  padding: 12px;
+}
+.album {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.album b {
+  width: 48px;
+  height: 48px;
+}
+.album div {
+  padding: 10px 0;
+  gap: 5px;
+  text-align: center;
+}
+.missing b {
+  filter: grayscale(1);
+  opacity: 0.48;
+}
+.score div {
+  gap: 6px;
+  color: var(--bell);
+  font-size: 28px;
+}
+.score .nextBell {
+  border-color: var(--bell);
+  box-shadow: inset 0 0 0 2px var(--bell);
+  background: #403f54;
+}
+.score .sung {
+  background: #31554e;
+  color: #c6ffd0;
+}
+.score .sung span:before {
+  content: '✓';
+  font-size: 13px;
+}
+.bells {
+  grid-template-columns: repeat(5, 1fr);
+  margin: 14px 0 20px;
+}
+#menu .bells button {
+  font-size: 27px;
+  min-height: 52px;
+  padding: 5px;
+}
+@media (max-width: 810px), (max-height: 510px) {
+  #letterbox {
+    height: 54px;
+    width: 54px;
+  }
+  #letterbox b {
+    width: 34px;
+    height: 34px;
+  }
+  #letterbox kbd {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .valley h1 {
+    font-size: 30px;
+  }
+  #menu.valley #tabs button {
+    font-size: 18px;
+    padding-inline: 3px;
+  }
+  .valley .row {
+    padding: 8px;
+    gap: 6px;
+  }
+  .valley .row b {
+    width: 32px;
+    height: 36px;
+  }
+  .calendar,
+  .score {
+    gap: 3px;
+  }
+  .album {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  #menu .presents button {
+    font-size: 18px;
+    gap: 4px;
+  }
+  .presents b {
+    width: 23px;
+    height: 23px;
+  }
+  .birthdays span,
+  .festivalLog span {
+    font-size: 18px;
+  }
+  .postcard small {
+    font-size: 10px;
+  }
+  .postcard h2 {
+    max-width: 80%;
+  }
+  .letter p {
+    font-size: 16px;
+  }
+}
+@media (max-width: 355px) {
+  .valley h1:before {
+    display: none;
+  }
+  .presents {
+    grid-template-columns: 1fr;
+  }
+}

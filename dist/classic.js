@@ -156,7 +156,12 @@ function drawActor(o) {
     }
   } else if (k === 'pet' || k === 'hen') {
     oval(x, y - 1, 9, 3, '#46343a55')
-    flip(k === 'hen' ? 'hen' : 'dog', x, y - sin(elapsed * (k === 'hen' ? 5 : 10) + x) * 0.74, o.face < 0)
+    flip(
+      k === 'hen' ? 'hen' : 'dog',
+      x,
+      y - sin(elapsed * (k === 'hen' ? 5 : 10) + x) * (o.happyUntil > elapsed ? 2.5 : 0.74),
+      o.face < 0,
+    )
   } else {
     draw(k, x, y)
     if (homeKinds.includes(k) || ['garage', 'shop'].includes(k)) {
@@ -198,14 +203,15 @@ function lighting() {
   if (night) box(camX, camY, worldW, worldH, 'rgba(15,20,68,' + night * 0.67 + ')')
   if (raining()) {
     box(camX, camY, worldW, worldH, '#18254855')
-    for (let j = 0; j < 180; j++)
-      line(
-        camX + ((j * 417.5 + elapsed * 70) % worldW),
-        camY + ((j * 57.2 + elapsed * 220) % worldH),
-        camX + ((j * 417.5 + elapsed * 70) % worldW) + 2,
-        camY + ((j * 57.2 + elapsed * 220) % worldH) + 6,
-        '#d3f5ff72',
-      )
+    if (season() !== 3)
+      for (let j = 0; j < 180; j++)
+        line(
+          camX + ((j * 417.5 + elapsed * 70) % worldW),
+          camY + ((j * 57.2 + elapsed * 220) % worldH),
+          camX + ((j * 417.5 + elapsed * 70) % worldW) + 2,
+          camY + ((j * 57.2 + elapsed * 220) % worldH) + 6,
+          '#d3f5ff72',
+        )
   }
   for (let o of objects) {
     let { k, x, y } = o
@@ -299,6 +305,10 @@ function paintClassic() {
   list.sort((a, b) => a.y - b.y)
   for (let o of list) if (visibleSprite(o)) drawActor(o)
   lighting()
+  if (!room) {
+    seasonalBreeze(camX, camY, worldW, worldH)
+    if (riverNight()) floatLamps(true)
+  }
   if (!room)
     for (let o of objects)
       if (o.k === 'trader' && dist(p, o) < 185) {
@@ -363,6 +373,16 @@ function classicPoint(e) {
   return Pt(room.x + (x - a.x) / (a.zoom * a.unit), room.y + (y - a.y) / (a.zoom * a.unit))
 }
 function useClassicPoint(pt) {
+  if (
+    slot === 0 &&
+    !ghost &&
+    !currentCar() &&
+    !insideBuilding() &&
+    abs(pt.x - dog.x) < 13 &&
+    pt.y >= dog.y - 22 &&
+    pt.y <= dog.y + 3
+  )
+    return walkTo(pt, dog)
   let kind = slot === 1 ? 'axe' : slot === 3 ? 'farm' : ''
   let o = getTarget(pt.x, pt.y, kind, kind === 'farm' ? 12 : 10)
   if (kind !== 'farm') {

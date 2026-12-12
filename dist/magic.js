@@ -154,7 +154,7 @@ function harvestMagic(o, quiet = false, info = cuttingInfo(o)) {
   n += q.levels[0] + q.roots + floor(g / 3)
   inv[k] += n
   q.count++
-  inv.seed += Math.random() < 0.4 ? 1 : 0
+  inv.seed += Math.random() < (keepsake(5) ? 0.65 : 0.4) ? 1 : 0
   addCutting(i, g)
   let dust = 1 + g + best + floor(q.levels[1] / 3)
   let name = best ? grafts[pairKey(i, partner)] : cropName(i)
@@ -286,7 +286,9 @@ const spells = [
   ],
 ]
 function spellLimit(i) {
-  return [25, 3, 1, 12, 12, 4, 3][i] + magic().wand * [5, 1, 0, 3, 3, 1, 1][i]
+  return (
+    [25, 3, 1, 12, 12, 4, 3][i] + magic().wand * [5, 1, 0, 3, 3, 1, 1][i] + (i === 1 && keepsake(0) ? 2 : 0)
+  )
 }
 function spellTargets(i) {
   let eligible = S.built
@@ -410,6 +412,7 @@ function improveTool(i) {
   return true
 }
 function recharge(dt) {
+  if (keepsake(3) && (localHour() >= 19 || localHour() < 6)) dt *= 2
   let m = magic()
   m.mana = min(maxMana(), m.mana + dt * (0.64 + 0.16 * m.well))
 }

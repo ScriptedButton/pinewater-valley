@@ -10,6 +10,7 @@
     <title>Pinewater Valley</title>
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="magic.css" />
+    <link rel="stylesheet" href="valley.css" />
   </head>
   <body>
     <canvas id="world" aria-label="Pinewater Valley game world"></canvas>
@@ -63,9 +64,20 @@
           <button class="panel" data-do="journal" id="clock">
             <b id="weather"></b><span><small id="day"></small><span id="hour"></span></span>
           </button>
-          <button id="pause" data-do="pause" class="panel" aria-label="Pause and settings">
-            <i></i><i></i>
-          </button>
+          <div id="cornerButtons">
+            <button
+              id="letterbox"
+              data-do="today"
+              class="panel"
+              aria-label="Valley almanac (N)"
+              title="Valley almanac (N)"
+            >
+              <b data-icon="sealed"></b><kbd>N</kbd><span id="postCount"></span>
+            </button>
+            <button id="pause" data-do="pause" class="panel" aria-label="Pause and settings">
+              <i></i><i></i>
+            </button>
+          </div>
         </div>
         <button id="radar" aria-label="Open map" data-do="map">
           <canvas id="mini" width="116" height="116"></canvas><em>N</em><kbd>M</kbd>
@@ -111,8 +123,11 @@
     <script src="valley.js"></script>
     <script src="magic.js"></script>
     <script src="alchemy.js"></script>
+    <script src="neighbors.js"></script>
     <script src="wizard-art.js"></script>
     <script src="grimoire.js"></script>
+    <script src="seasonal-art.js"></script>
+    <script src="almanac.js"></script>
     <script src="spaces.js"></script>
     <script src="engine.js"></script>
     <script src="models.js"></script>
