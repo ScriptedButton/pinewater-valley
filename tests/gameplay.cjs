@@ -42,6 +42,7 @@ const src = [
   'neighbors',
   'wizard-art',
   'spaces',
+  'ranch',
   'engine',
   'models',
 ]

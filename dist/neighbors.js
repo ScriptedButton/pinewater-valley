@@ -242,7 +242,7 @@ const festivalDay = (d = day()) => (d - 1) % 4 === 0
 const riverNight = () => festivalDay() && localHour() >= 19
 const oldBridge = { x: 206, y: 0 }
 const byBridge = () => !currentCar() && !insideBuilding() && dist(p, oldBridge) < 88
-const petName = () => petNames[almanac().name]
+const petName = () => ranch().pet.name
 function almanac() {
   return (S.almanac ||= {
     name: 0,
@@ -356,6 +356,8 @@ const giftItems = [
   'carrot',
   'fish',
   'egg',
+  'milk',
+  'wool',
   'seed',
   'wood',
   'ore',
@@ -389,37 +391,6 @@ function makeGift(o, i) {
   meetNeighbor(o)
   inc('gifts', 1, 4)
   return { amount, favorite, flower: !k }
-}
-function petDog() {
-  let a = almanac(),
-    s = season()
-  if (currentCar() || insideBuilding() || dist(dog, p) > 62) return false
-  let first = a.petDay !== day()
-  if (first) {
-    a.pets++
-    a.petDay = day()
-    a.flowers[s]++
-    a.pressed[s]++
-  }
-  closeMenu()
-  dog.happyUntil = elapsed + 3
-  if (!classic) {
-    heading = atan2(dog.y - p.y, dog.x - p.x)
-    pitch = atan2(-11, max(10, dist(p, dog)))
-  }
-  label(dog.x, dog.y - 22, '♥', '#ff99b3')
-  burst(dog.x, dog.y, '#ff99b3', 5)
-  say(
-    petName() +
-      (first
-        ? ' brought you ' + flowerNames[s] + '!'
-        : a.pets < 3
-          ? ' leans into your hand.'
-          : ' bounds up for a belly rub.'),
-  )
-  sound('pluck')
-  save()
-  return true
 }
 const skyComments = [
   [
@@ -613,7 +584,10 @@ function positionVisitor(o) {
         y = next.y + round(r * sin((j * PI) / 8))
       if (
         terrain(x, y).water ||
-        objects.some((a) => a !== o && a.k !== 'drone' && near(a, x, y) < (isRoom(a) ? 14 : 12))
+        objects.some(
+          (a) =>
+            a !== o && !['drone', 'pet', 'animal'].includes(a.k) && near(a, x, y) < (isRoom(a) ? 14 : 12),
+        )
       )
         continue
       if (onFoot) {

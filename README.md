@@ -12,6 +12,17 @@ Open the envelope by the clock or press **N**. Read Granddad’s note, check tom
 - **Gifts and stories** start with a daily chat and a gift. Try petting the farm dog, then give the flower to Bea. Favorites count for two hearts and birthdays double a gift’s value. At two hearts, choose how a story ends. Check **Post** the next day for a letter and parcel, then visit at six hearts for a keepsake.
 - **Riverlights** takes place at the bridge east of the farm from 7 PM until midnight on days 1 and 5 of every season. From the farm, on foot and outside, you can skip ahead to the gathering. Tap the bells or press 1–5 in the sequence shown. The tune changes with the seasons and the choices you made with each neighbor. Mistakes cost nothing. Finish once each festival night for stardust and a lantern release.
 
+## Farm life
+
+Press **K** for farm goals or **J** for the radio story. In Farm Goals you can choose which to track. New farms start with farm goals. Existing almanac saves keep the story tracker. If only one has a reward waiting, the panel points to it.
+
+- **Your dog.** Your dog follows you around the valley, waits at shop doors and comes into your homes. Walk up and press **E**, or tap the dog, to pet. The first pat each day earns affection and a flower. You can earn up to ten hearts. From five hearts, the dog sometimes digs up a gift overnight. Rename or call the dog from **Animals** (**U**).
+- **Livestock.** Build a henhouse or barn, then order chickens, cows or sheep from **Animals**. Each building holds four. Animals graze outside on clear days and sleep inside at night or in rain. Pet them daily and collect eggs, milk or wool each morning. At seven hearts, they give double produce.
+- **Hay.** In rain and winter, animals eat one hay each. Buy hay from Animals, bale it from wheat at the workshop, or build a silo, which gathers four each morning outside winter. Hungry animals give nothing the next day and lose hearts.
+- **Shipping bin.** A bin sits at the southeast corner of the starter field. Goods you put in are paid at full value overnight.
+- **Clearing land.** Chopped trees leave solid stumps. Two hits with the axe or **E** clear a stump and give timber. A building placed on top clears it too. Fields need the stump gone first.
+- **Sprinklers** water the eight fields around them.
+
 ## Magic and the night orchard
 
 Press **G** or **7** to open the field grimoire. For a first sale, pick wheat and a tomato from the starter field, brew Pondstep and check **People** for a buyer. Mira orders it on day one. Use **Walk over** to meet nearby villagers. Talk to them while a potion is active to hear how it feels.
@@ -32,6 +43,12 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 
 Open [localhost:8000](http://localhost:8000/). No build step or package installation is needed to play.
 
+### Development
+
+With Node.js installed, run `npm run dev`. It serves `dist/` at [localhost:8000](http://localhost:8000/), opens your browser and reloads the page whenever you save a file. CSS changes apply without a reload. The game saves before each reload, so you keep your place. Use `npm run dev -- --port 8080` if port 8000 is busy.
+
+In VS Code, press F5 and choose **Play in Chrome (debug)** or **Play in Edge (debug)**. This starts the dev server and opens the browser with breakpoints working in the `dist/` scripts. Run the tests with **Terminal → Run Task → test** or `npm test`.
+
 ## Controls
 
 | Action | Keyboard, mouse or trackpad |
@@ -45,6 +62,8 @@ Open [localhost:8000](http://localhost:8000/). No build step or package installa
 | Select a tool and use it | 1–6 and Space |
 | Open inventory, journal or map | I, J or M |
 | Open the valley almanac | N or the envelope by the clock |
+| Open animals or farm goals | U or K |
+| Pet the dog or an animal | E or tap it |
 | Open the grimoire | G, 7 or the purple Magic book |
 | Repeat the bound spell | R, or Space with the wand equipped |
 | Pause | P |
@@ -57,7 +76,7 @@ The game autosaves in the current browser. Existing version 4 worlds keep their 
 
 ## Tests
 
-Run `npm test` from the repository root with Node.js and npm. The tests use built-in Node modules and exercise gameplay, building interiors, camera switching, trackpad gestures, save compatibility, spell effects, villager sales, crop upgrades multi-chart progression, daily schedules, birthdays, all story branches, gifts, the dog and Riverlights.
+Run `npm test` from the repository root with Node.js and npm. The tests use built-in Node modules and exercise gameplay, building interiors, camera switching, trackpad gestures, save compatibility, spell effects, villager sales, crop upgrades, multi-chart progression, daily schedules, birthdays, all story branches, gifts, the dog, Riverlights, stumps, livestock, shipping, sprinklers and silos.
 
 ## Source layout
 
@@ -67,9 +86,10 @@ Run `npm test` from the repository root with Node.js and npm. The tests use buil
 | `dist/world.js`, `dist/play.js`, `dist/valley.js`, `dist/spaces.js` | World generation, simulation, activities and interiors |
 | `dist/art.js`, `dist/classic.js` | Pixel art and the top-down renderer |
 | `dist/engine.js`, `dist/models.js`, `dist/render.js` | First-person software renderer, 3D models and main loop |
+| `dist/ranch.js` | Dog, livestock, shipping bin and farm goals |
 | `dist/magic.js`, `dist/alchemy.js` | Rarities, grafts, spells, wizard progression, potion trade and dialogue |
 | `dist/grimoire.js`, `dist/wizard-art.js`, `dist/magic.css` | Magic menus, pixel art, villager models and effects |
 | `dist/neighbors.js`, `dist/almanac.js`, `dist/seasonal-art.js`, `dist/valley.css` | Schedules, relationships, post, calendar and festivals |
-| `tests/` | Gameplay, camera, magic and friendship scenarios |
+| `tests/` | Gameplay, camera, magic, friendship and ranch scenarios |
 
 Jersey 10, Nunito and Silkscreen are bundled with their respective SIL Open Font License files in `dist/`.

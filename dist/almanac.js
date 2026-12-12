@@ -337,12 +337,12 @@ function momentBook() {
 }
 function dogBook() {
   let a = almanac(),
-    nearby = !currentCar() && !insideBuilding() && dist(dog, p) <= 62
+    nearby = canPetDog()
   return (
     row(
       'dog',
       petName() + ' · ' + a.pets + (a.pets === 1 ? ' visit' : ' visits'),
-      nearby ? 'Two ears up. One paw on your boot.' : 'Meet your dog outside on foot.',
+      nearby ? 'Two ears up. One paw on your boot.' : 'Meet your dog outdoors or at home.',
       btn('petDog', 'Pet ' + petName(), 'primary', !nearby),
     ) +
     '<h2>Pressed flowers</h2><p>The first time you pet your dog each day, you get a seasonal flower to give away. A petal stays here.</p><div class="album">' +
@@ -361,8 +361,10 @@ function dogBook() {
       )
       .join('') +
     '</div><h2>Collar tag</h2><div class="btns">' +
-    petNames.map((name, i) => btn('petName:' + i, name, i === a.name ? 'primary' : '')).join('') +
+    petNames.map((name, i) => btn('petName:' + i, name, name === petName() ? 'primary' : '')).join('') +
     '</div><br>' +
+    btn('ranch', 'Animals & custom name') +
+    ' ' +
     btn('today', 'Back')
   )
 }
@@ -597,6 +599,7 @@ function valleyAction(k, i) {
     case 'petName':
       if (mode === 'pup' && petNames[i]) {
         almanac().name = i
+        ranch().pet.name = petNames[i]
         openMenu('pup', true)
         save()
       }

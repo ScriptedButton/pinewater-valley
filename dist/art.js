@@ -120,7 +120,8 @@ function tree(n, j) {
       box(-6, top, 13, -top - 3, woods[0])
       box(-5, top, 10, -top - 4, woods[1])
       box(-5, top, 4, -top - 6, woods[2])
-      for (let i = 0; i < 21; i++) box(-5 + r() * 9, -6 - r() * 22, 1, -3 - r() * 7, woods[1 + floor(r() * 3)])
+      for (let i = 0; i < 21; i++)
+        box(-5 + r() * 9, -6 - r() * 22, 1, -3 - r() * 7, woods[1 + floor(r() * 3)])
       for (let i = -1; i < 2; i++) {
         line(i * 3 - 2, -13, i * 10 - 2, -5 + r() * 2, woods[0], 4)
         line(i * 3 - 1, -12, i * 10 - 1, -5, woods[2], 2)
@@ -837,6 +838,108 @@ sprite('dog', 25, 21, () => {
     0,
     4,
   )
+})
+sprite('cow', 32, 24, () => {
+  const hide = '#fff6e6',
+    spot = '#3e3241',
+    pink = '#f4a7b4'
+  for (let x of [5, 9, 19, 23]) {
+    border(x, 15, 4, 9, hide)
+    box(x, 22, 4, 2, ink)
+  }
+  line(3, 8, 1, 15, ink, 2)
+  box(0, 14, 3, 3, spot)
+  border(2, 6, 24, 12, hide)
+  box(6, 8, 6, 5, spot)
+  box(15, 7, 5, 4, spot)
+  box(18, 12, 4, 3, spot)
+  box(3, 9, 2, 4, spot)
+  box(3, 15, 22, 2, '#e3d2bd')
+  border(11, 16, 5, 3, pink)
+  border(23, 3, 8, 10, hide)
+  border(26, 9, 6, 5, pink)
+  box(28, 11, 1, 1, ink)
+  box(30, 11, 1, 1, ink)
+  box(27, 6, 2, 2, ink)
+  box(22, 4, 2, 3, spot)
+  for (let x of [24, 28]) box(x, 0, 1, 3, '#efe1b8')
+})
+sprite('sheep', 30, 22, () => {
+  const wool = '#f7f1e2',
+    shade = '#d9d0bd',
+    face = '#3d3340'
+  for (let x of [6, 10, 17, 21]) border(x, 14, 3, 8, face)
+  oval(14, 10, 12, 7, ink)
+  oval(14, 10, 11, 6, wool)
+  for (let [x, y] of [
+    [7, 8],
+    [12, 6],
+    [18, 6],
+    [9, 13],
+    [16, 13],
+    [21, 11],
+  ]) {
+    oval(x, y, 3, 2, shade)
+    oval(x - 1, y - 1, 2, 1, '#ffffff')
+  }
+  border(22, 6, 7, 9, face)
+  box(21, 7, 2, 2, face)
+  box(25, 9, 2, 1, white)
+  oval(24, 5, 3, 2, '#ffffff')
+})
+icon('milk', () => {
+  border(8, 3, 8, 4, '#d4ecf2')
+  box(7, 1, 10, 3, '#4a86b0')
+  border(5, 6, 14, 17, '#f4fbff')
+  box(6, 12, 12, 6, '#5aa0c8')
+  box(8, 14, 8, 2, white)
+  box(7, 7, 2, 4, '#ffffff')
+})
+icon('wool', () => {
+  oval(12, 13, 9, 8, ink)
+  oval(12, 13, 8, 7, '#f6eedc')
+  for (let i = 0; i < 4; i++) line(6 + i * 3, 8 + i, 9 + i * 3, 19, '#d8ccb3')
+  oval(9, 10, 3, 2, '#ffffff')
+  line(19, 16, 23, 21, '#d8ccb3')
+})
+icon('hay', () => {
+  for (let i = 0; i < 5; i++) line(4 + i * 4, 9, 3 + i * 4, 3 + (i % 2) * 3, '#f2cb57', 2)
+  border(2, 8, 20, 13, '#e2b13a', woods[1])
+  for (let i = 0; i < 6; i++) line(4 + i * 3, 9, 3 + i * 3, 19, i % 2 ? '#f7d36a' : '#c58c25')
+  for (let x of [7, 15]) box(x, 8, 2, 13, woods[1])
+})
+sprite('bin', 28, 24, () => {
+  border(2, 9, 24, 15, woods[2])
+  for (let x = 5; x < 25; x += 5) box(x, 10, 1, 13, woods[1])
+  box(3, 12, 22, 1, woods[3])
+  border(1, 4, 26, 7, woods[3])
+  box(2, 5, 24, 2, woods[4])
+  border(11, 14, 6, 5, gold)
+  box(13, 16, 2, 1, ink)
+})
+sprite('silo', 36, 66, () => {
+  const body = ['#8f9aa0', '#b7c0bf', '#d9ddd2', '#f1efe2']
+  for (let x = 4; x < 32; x++) box(x, 18, 1, 46, body[clamp(floor(3.4 - abs(x - 14) / 5), 0, 3)])
+  for (let x of [3, 32]) box(x, 18, 1, 46, ink)
+  for (let y of [28, 44]) {
+    box(4, y, 28, 3, roofs[0][2])
+    box(4, y, 28, 1, roofs[0][4])
+  }
+  for (let i = 0; i < 15; i++) {
+    let w = round(15 * sqrt(1 - ((14 - i) / 15) ** 2))
+    box(17 - w, 4 + i, 2 * w + 2, 1, ink)
+    if (w > 1) box(18 - w, 4 + i, 2 * w, 1, roofs[0][i % 4 ? 2 : 1])
+  }
+  box(16, 1, 3, 4, ink)
+  border(13, 50, 10, 14, woods[1])
+  box(15, 52, 6, 2, woods[3])
+  box(4, 63, 28, 3, stone[1])
+})
+sprite('sprinkler', 14, 14, () => {
+  oval(7, 11, 5, 2, stone[1])
+  border(5, 5, 4, 7, steel)
+  border(2, 3, 10, 3, gold)
+  box(6, 0, 2, 3, '#7fd8ff')
 })
 sprite('drone', 32, 26, () => {
   for (let i of [0, 20]) {

@@ -63,39 +63,6 @@ function bridge() {
     if (abs(q - y) > 24) cub(u, q - y, 0.1, 3 + 2 * sin(t + elapsed * 2), 0.5, 0.09, '#7cead7', 5)
   }
 }
-function drawNature() {
-  if (!currentCar() && dog && !insideBuilding() && visible(dog.x, dog.y, 13)) {
-    contactShadow(dog.x + 1, dog.y - 1, 14, 7, atan2(p.y - dog.y, p.x - dog.x))
-    model(
-      dog.x,
-      dog.y,
-      abs(sin(elapsed * 7)) * (dog.happyUntil > elapsed ? 2.6 : 0.35),
-      atan2(p.y - dog.y, p.x - dog.x),
-      dog,
-    )
-    dogModel()
-  }
-  function hen(x, y, t) {
-    let f = elapsed * 0.56 + t,
-      X = x + cos(f) * 7,
-      Y = y + sin(f) * 4
-    if (visible(X, Y, 6)) {
-      contactShadow(X + 1, Y - 1, 6, 5, f + PI * 0.5)
-      model(X, Y, 0.23 * abs(sin(elapsed * 5)), f + PI * 0.5)
-      chickenModel()
-    }
-  }
-  if (dist(p, Pt(0, 0)) < 295) {
-    hen(42, 51, 0)
-    hen(56, 63, 2)
-    hen(31, 72, 1)
-  }
-  for (let o of objects)
-    if (o.k === 'coop') {
-      hen(o.x + 20, o.y + 9, 3)
-      hen(o.x - 18, o.y + 13, 5)
-    }
-}
 function buildMark() {
   if (!ghost) return
   let pos = getPoint(),
@@ -291,7 +258,11 @@ function drawLayer(car, reflection) {
     if (o === car) continue
     let { x, y, k } = o,
       r = dist(p, o)
-    if (r > 510 || !visible(x, y, isRoom(o) ? 68 : k === 'tree' ? 40 : 28)) continue
+    if (r > 510 || !visible(x, y, isRoom(o) ? 68 : k === 'tree' || k === 'silo' ? 40 : 28)) continue
+    if (k === 'pet' || k === 'animal') {
+      if (r < 330) creature(o)
+      continue
+    }
     let tremble = o.shake > 0 ? sin(elapsed * 80) * 0.9 : 0
     model(x + tremble, y, 0, 0, o)
     if (isRoom(o)) cottage(o, r)
@@ -308,7 +279,6 @@ function drawLayer(car, reflection) {
     } else detail(o, r)
   }
   if (!reflection) for (let a of area) grass(a)
-  drawNature()
   buildMark()
   for (let r of rounds) {
     model(r.x, r.y + 12, 15, atan2(r.dy, r.dx))
@@ -370,6 +340,20 @@ function overlays(horizon) {
         depth[floor(a.x) + W * floor(a.y)] < 1 / (a.d - 3)
       )
         textAt(visitorTag(o), a.x, a.y, e >= 0 ? brews[e][7] : white, 14)
+    }
+  // Produce waiting on an animal floats above it, like the bubbles in a barn.
+  for (let o of objects)
+    if (o.k === 'animal' && o.ready && dist(o, p) < 130) {
+      let a = project(o.x, o.y, creatureHeight(o) + 5)
+      if (
+        a.d > 6 &&
+        a.x > 3 &&
+        a.x < W - 3 &&
+        a.y > 4 &&
+        a.y < H &&
+        depth[floor(a.x) + W * floor(a.y)] < 1 / (a.d - 3)
+      )
+        draw(livestock[o.kind][3], a.x, a.y + sin(elapsed * 3) * 1.5, clamp(38 / a.d, 0.3, 0.7))
     }
   let g = c.createRadialGradient(cx, cy, H * 0.26, cx, cy, hypot(W, H) * 0.6)
   g.addColorStop(0, '#1b162c00')
@@ -460,6 +444,8 @@ function miniMap() {
     if (o.k === 'trader') border(56 + (o.x - p.x) / 6, 55 + (o.y - p.y) / 6, 6, 6, amethyst)
   for (let o of objects)
     if (o.k === 'drone') oval(58 + (o.x - p.x) / 6, 58 + (o.y - p.y) / 6, 2, 2, '#ed3627')
+    else if ((o.k === 'animal' && !o.wild) || o.k === 'pet')
+      box(57 + (o.x - p.x) / 6, 57 + (o.y - p.y) / 6, 2, 2, o.k === 'pet' ? '#ffa24a' : white)
   if (S.way) {
     let z = min(1 / 6, 49 / dist(p, S.way))
     oval(58 + (S.way.x - p.x) * z, 58 + (S.way.y - p.y) * z, 4, 4, gold)

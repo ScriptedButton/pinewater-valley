@@ -33,16 +33,23 @@ const currentCar = () => S.cars[S.driving],
   level = () => 1 + floor(sqrt(S.xp / 65)),
   up = (k) => S.up[k] || 0
 const plans = {
+  plot: ['Field', { wood: 1 }, 'Plant seeds here with the hoe.'],
+  sprinkler: ['Sprinkler', { ore: 1, stone: 2 }, 'Waters the eight fields around it.'],
+  coop: ['Henhouse', { wood: 14, stone: 5 }, 'Home for four chickens. Collect eggs at dawn.'],
+  barn: [
+    'Barn',
+    { wood: 45, stone: 12, ore: 5 },
+    'Home for four cows or sheep. Doubles the yield of nearby fields.',
+  ],
+  silo: ['Silo', { wood: 20, stone: 30, ore: 2 }, 'Gathers four hay every morning outside winter.'],
+  bin: ['Shipping bin', { wood: 15 }, 'Pays full value for goods overnight.'],
+  well: ['Water tower', { wood: 12, stone: 18, ore: 3 }, 'Automatically waters fields within 110 steps.'],
   cabin: ['Cabin', { wood: 22, stone: 12 }, 'Sleep here and make it your home.'],
   lodge: ['Hill lodge', { wood: 58, stone: 40, ore: 6 }, 'A large timber house with a kitchen.'],
-  barn: ['Barn', { wood: 45, stone: 12, ore: 5 }, 'Doubles the yield of nearby fields.'],
-  coop: ['Henhouse', { wood: 14, stone: 5 }, 'Collect eggs at dawn.'],
-  well: ['Water tower', { wood: 12, stone: 18, ore: 3 }, 'Automatically waters fields within 110 steps.'],
   bench: ['Workbench', { wood: 10, stone: 4 }, 'Craft supplies and permanent upgrades.'],
   fence: ['Fence', { wood: 2 }, 'Protect and frame your homestead.'],
   lamp: ['Lantern', { wood: 2, ore: 1 }, 'Lights up at night.'],
   fire: ['Campfire', { stone: 5, wood: 3 }, 'Cook, rest or pass the night.'],
-  plot: ['Field', { wood: 1 }, 'Plant seeds here with the hoe.'],
   salvage: ['Dismantle', {}, 'Choose a structure you built to recover half its materials.'],
 }
 art.salvage = art.axe
@@ -288,21 +295,28 @@ function tickWorld(dt) {
       chunks.clear()
     }
   }
-  let wells = S.built.filter((o) => o.k === 'well').concat([{ x: 141, y: -49 }])
+  ranchDay()
+  let wells = S.built.filter((o) => o.k === 'well').concat([{ x: 141, y: -49 }]),
+    sprinklers = S.built.filter((o) => o.k === 'sprinkler')
   for (let o of S.built)
     if (o.k === 'plot' && o.crop != null && o.grow < times[o.crop]) {
-      if (!o.wet && (raining() || wells.some((a) => dist(o, a) <= 110))) o.wet = 1
+      if (
+        !o.wet &&
+        (raining() || wells.some((a) => dist(o, a) <= 110) || sprinklers.some((a) => dist(o, a) <= 30))
+      )
+        o.wet = 1
       o.grow += dt * (o.wet ? 1 : 0.41) * growth(o.crop)
     }
 }
 let weSeason = season()
 function sleep(h) {
   let t = h ? 180 : (1860 - (S.clock % 1440)) % 1440 || 1440
+  morningNote = ''
   tickWorld(t / 3)
   S.hp = S.en = 100
   magic().mana = maxMana()
   closeMenu()
-  say(h ? 'Well rested' : 'A new morning in the valley')
+  say(morningNote || (h ? 'Well rested' : 'A new morning in the valley'))
   save()
   sound('win')
 }
@@ -364,7 +378,8 @@ function farm(o) {
   }
 }
 function chop(o) {
-  let tree = o.k === 'tree',
+  let stump = o.k === 'stump',
+    tree = o.k === 'tree' || stump,
     a = tree ? 'wood' : 'stone'
   if (S.en < 2) {
     say('Rest or eat a meal from the bag')
@@ -385,7 +400,14 @@ function chop(o) {
     inv.ore++
     label(o.x, o.y - 30, '+ Copper', gold)
   }
-  if (o.hits >= 3) {
+  if (stump && o.hits >= 2) {
+    // Cleared until the tree grows back.
+    S.removed[o.tree + '~'] = S.removed[o.tree]
+    inc('stumps', 1, 4)
+    burst(o.x, o.y - 3, woods[4], 14)
+    say('Stump cleared')
+    loadScene()
+  } else if (!stump && o.hits >= 3) {
     o.hits = 0
     S.removed[o.id] = S.time + 810
     loadScene()
@@ -444,14 +466,15 @@ function getTarget(x = p.x, y = p.y, kind = '', maxD = 34) {
     d = maxD
   for (let o of objects) {
     if (
-      ['drone', 'stump', 'signpost'].includes(o.k) ||
-      (kind === 'axe' && !['tree', 'rock', 'bush'].includes(o.k)) ||
+      ['drone', 'signpost'].includes(o.k) ||
+      (kind === 'axe' && !['tree', 'rock', 'bush', 'stump'].includes(o.k)) ||
       (kind === 'farm' && o.k !== 'plot') ||
       (kind === 'salvage' && !S.built.includes(o))
     )
       continue
     let v = near(o, x, y)
     if (o.k === 'plot') v *= 0.8
+    if (o.k === 'pet') v += 8
     if (kind === 'farm' && o.crop != null && o.grow < times[o.crop] && o.wet) v += 9
     if (v < d) {
       best = o
@@ -514,13 +537,27 @@ function interact(o) {
       break
     case 'rock':
     case 'tree':
+    case 'stump':
       chop(o)
-      break
-    case 'plot':
-      farm(o)
       break
     case 'pet':
       petDog()
+      break
+    case 'animal':
+      if (roomAt(o.x, o.y) !== insideBuilding()) return say('Meet the animal on the same side of the door')
+      tendAnimal(o)
+      break
+    case 'bin':
+      openMenu('ship')
+      break
+    case 'silo':
+      say('Silo  ·  ' + inv.hay + ' hay stored  ·  +4 every morning outside winter')
+      break
+    case 'sprinkler':
+      say('Sprinkler  ·  Waters the eight fields around it')
+      break
+    case 'plot':
+      farm(o)
       break
     case 'trader':
       openMenu('talk')
@@ -602,6 +639,7 @@ function placeOK(o) {
     }
   if (isRoom(o) && terrain(o.x, o.y + 11).water) return false
   return !objects.some((a) => {
+    if (a.k === 'pet' || a.k === 'animal') return false
     if (blocksDoor(o, a) || blocksDoor(a, o)) return true
     let [u, v] = bounds(a)
     if (a.k === 'plot') {
@@ -612,7 +650,8 @@ function placeOK(o) {
       abs(a.x - o.x) < u + w + (a.k === 'fence' && o.k === 'fence' ? 0 : 2) &&
       o.y - h < a.y + 5 &&
       o.y > a.y - v - 5 &&
-      a.k !== 'stump'
+      // Buildings clear stumps beneath them. Fields need the stump removed first.
+      (a.k !== 'stump' || o.k === 'plot')
     )
   })
 }
@@ -642,7 +681,7 @@ function place(pos, k) {
   inc('build', 1, 9)
   if (homeKinds.includes(k)) inc('house')
   if (!ghost && k === 'plot') farm(o)
-  else if (!['plot', 'fence', 'lamp'].includes(k)) {
+  else if (!['plot', 'fence', 'lamp', 'sprinkler'].includes(k)) {
     ghost = null
     slot = 0
     updateBar()
@@ -752,7 +791,7 @@ function useTool(pt = null, explicit = false) {
   }
   let o = focused()
   if (!explicit && slot === 1) {
-    let a = ['tree', 'rock', 'bush'].includes(o?.k) ? o : getTarget(p.x, p.y, 'axe', 29)
+    let a = ['tree', 'rock', 'bush', 'stump'].includes(o?.k) ? o : getTarget(p.x, p.y, 'axe', 29)
     if (a) interact(a)
     else {
       flash = 0.22
@@ -972,21 +1011,10 @@ function simulate(dt) {
     if (!v.str) v.dy += dt * 84
   }
   particles = particles.filter((v) => v.t > 0)
-  if (dog) {
-    let d = dist(dog, p)
-    if (d > 350) {
-      dog.x = p.x - 40
-      dog.y = p.y + 18
-    } else if (!car && d > 38) {
-      let a = atan2(p.y - dog.y, p.x - dog.x)
-      dog.x += cos(a) * dt * 78
-      dog.y += sin(a) * dt * 78
-      dog.face = cos(a) < 0 ? -1 : 1
-    }
-  }
+  tendPets(dt, car)
   audioFrame(dt)
 }
-let dog = { k: 'pet', x: -34, y: 35, face: 1 }
+let dog = { k: 'pet', x: -34, y: 35, face: 1, a: 0 }
 
 // Short click-to-walk routes avoid obstacles without interrupting manual controls.
 let path = [],

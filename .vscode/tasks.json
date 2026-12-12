@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "dev server",
+      "type": "shell",
+      "command": "node scripts/dev.js",
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "pinewater",
+        "pattern": { "regexp": "^(Port .* busy.*)$", "message": 1 },
+        "background": {
+          "activesBegin": true,
+          "beginsPattern": "^Pinewater dev server",
+          "endsPattern": "^Watching dist/"
+        }
+      }
+    },
+    {
+      "label": "test",
+      "type": "shell",
+      "command": "npm test",
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

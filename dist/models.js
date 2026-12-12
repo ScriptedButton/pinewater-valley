@@ -596,22 +596,93 @@ function person(x = 0, y = 0, coat = '#356389', scale = 1, type = -1, sick = fal
   part(x, y, 24, 7, 6, 2, type >= 0 ? coat : board)
   for (let i of [-1, 1]) part(x + i * 1.7, y + 3.1, 18, 1, 0.5, 1.6, ink)
 }
-function dogModel() {
-  let t = sin(elapsed * 9),
+// Farm animals face +x. Walking swings the legs, petting wags and hops.
+function dogModel(s = {}) {
+  let happy = s.happy > 0,
+    t = s.walking ? sin(elapsed * 11) : 0,
+    sit = !s.walking && !happy && (s.idle || 0) > 2.5,
+    wag = sin(elapsed * (happy ? 26 : s.walking ? 9 : 5)) * (happy ? 1.6 : 1),
     col = '#ed973e'
-  for (let s of [-1, 1]) for (let j of [-1, 1]) cub(3.25 * s + 0.45 * t * j, j * 2, 0, 2, 1.6, 3.6, white)
-  cub(0, 0, 2.2, 10, 5, 5, col)
+  for (let k of [-1, 1]) {
+    cub(3.25 + 0.45 * t * k, k * 2, 0, 2, 1.6, 3.6, white)
+    if (sit) cub(-3, k * 2.2, 0, 3.6, 1.6, 1.6, white)
+    else cub(-3.25 - 0.45 * t * k, k * 2, 0, 2, 1.6, 3.6, white)
+  }
+  cub(2.5, 0, 2.2, 5, 5, 5, col)
+  cub(-2.5, 0, sit ? 0.8 : 2.2, 5, 5, 5, col)
   cub(3, 0, 2.1, 3.3, 5.1, 5.1, white)
   cub(3.8, 0, 4, 1.4, 5.4, 4.7, '#d03925')
-  cub(5, 0, 5.5, 5.7, 6, 5.6, col)
-  cub(7, 0, 5, 4, 3.8, 3, white)
-  cub(8.8, 0, 7, 1.5, 2, 1.35, ink)
-  for (let s of [-1, 1]) {
-    cub(7.8, 1.75 * s, 8, 0.6, 0.9, 1.3, ink)
-    cub(4.7, 2 * s, 10.4, 2.3, 1.7, 3.2, board)
+  let z = sit ? 0.8 : happy ? 0.5 : 0
+  cub(5, 0, 5.5 + z, 5.7, 6, 5.6, col)
+  cub(7, 0, 5 + z, 4, 3.8, 3, white)
+  cub(8.8, 0, 7 + z, 1.5, 2, 1.35, ink)
+  if (happy) cub(8.4, 0, 4.4 + z, 1.4, 1.6, 1.3, '#ff6f86')
+  for (let k of [-1, 1]) {
+    cub(7.8, 1.75 * k, 8 + z, 0.6, 0.9, happy ? 0.4 : 1.3, ink)
+    cub(4.7, 2 * k, 10.4 + z, 2.3, 1.7, happy ? 2.4 : 3.2, board)
   }
-  cub(-5, sin(elapsed * 7), 5.7, 2.5, 1.7, 3.8, col)
-  cub(-5, sin(elapsed * 7), 8, 2.6, 1.7, 1.9, white)
+  cub(-5, wag, sit ? 3 : 5.7, 2.5, 1.7, 3.8, col)
+  cub(-5, wag, sit ? 5.3 : 8, 2.6, 1.7, 1.9, white)
+}
+function cowModel(s) {
+  let t = s.walking ? sin(elapsed * 6) : 0,
+    hide = '#fff4e2',
+    spot = '#3e3241'
+  for (let k of [-1, 1])
+    for (let j of [-1, 1]) {
+      cub(6.5 * j + 0.8 * t * j * k, 3 * k, 0, 2.6, 2.6, 7, hide)
+      cub(6.5 * j + 0.8 * t * j * k, 3 * k, 0, 2.7, 2.7, 1.2, ink)
+    }
+  cub(0, 0, 6, 19, 9, 8, hide)
+  for (let k of [-1, 1]) {
+    cub(-3, 4.6 * k, 8, 6, 0.4, 4.5, spot)
+    cub(4.5, 4.6 * k, 10, 4, 0.4, 3, spot)
+  }
+  cub(-1, 0, 14, 6, 6, 0.3, spot)
+  cub(-2.5, 0, 4.6, 4, 4, 1.6, '#f4a7b4')
+  cub(11, 0, 9, 5, 6, 6, hide)
+  cub(13.8, 0, 9, 2, 5, 3.2, '#f4b5bd')
+  cub(10.4, 0, 15, 2, 5, 1, spot)
+  for (let k of [-1, 1]) {
+    cub(12.4, 2.4 * k, 12.4, 0.6, 0.6, 1.2, ink)
+    cub(10.5, 2.4 * k, 15, 1, 1, 2.2, '#efe1b8')
+    cub(10, 4 * k, 12.6, 1, 2.2, 1.2, spot)
+  }
+  cub(-10, sin(elapsed * 2.4) * 0.8, 6.5, 0.8, 0.8, 6.5, ink)
+}
+function sheepModel(o, s) {
+  let t = s.walking ? sin(elapsed * 8) : 0,
+    face = '#3d3340',
+    fluff = o.ready ? 1 : 0.82
+  for (let k of [-1, 1]) for (let j of [-1, 1]) cub(4.5 * j + 0.6 * t * j * k, 2.6 * k, 0, 1.8, 1.8, 5, face)
+  cub(0, 0, 4.5, 14 * fluff, 10 * fluff, 8 * fluff, '#f4eedc', 2)
+  cub(-0.5, 0, 4.5 + 7 * fluff, 11 * fluff, 8 * fluff, 3, '#fffaf0', 2)
+  cub(8, 0, 7, 4.5, 5, 5, face)
+  cub(7.4, 0, 11.6, 3.4, 4, 1.6, '#fffaf0', 2)
+  for (let k of [-1, 1]) {
+    cub(7.5, 3.3 * k, 10, 1, 2.4, 1, face)
+    cub(10.3, 1.5 * k, 9.4, 0.4, 0.7, 0.8, white)
+  }
+}
+const creatureHeight = (o) => (o.k === 'pet' ? 12 : o.kind === 'cow' ? 16 : o.kind === 'sheep' ? 13 : 9)
+function creature(o) {
+  let s = pose(o),
+    a = s.a ?? atan2(p.y - o.y, p.x - o.x),
+    hop = s.happy > 0 ? abs(sin(elapsed * 12)) * (o.kind === 'cow' ? 0.8 : 2) : 0,
+    [w, d] = o.k === 'pet' ? [14, 7] : o.kind === 'cow' ? [24, 11] : o.kind === 'sheep' ? [17, 10] : [6, 5]
+  contactShadow(o.x + 1, o.y - 1, w, d, a)
+  model(o.x, o.y, hop + (s.walking ? abs(sin(elapsed * 8)) * 0.25 : 0), a, o)
+  if (o.k === 'pet') dogModel(s)
+  else if (o.kind === 'cow') cowModel(s)
+  else if (o.kind === 'sheep') sheepModel(o, s)
+  else chickenModel()
+  if (s.happy > 0) {
+    // A small floating heart.
+    let z = creatureHeight(o) + (1.7 - s.happy) * 7
+    model(o.x, o.y, z, heading + PI / 2)
+    for (let k of [-1, 1]) cub(k * 0.9, 0, 1, 1.8, 0.6, 1.8, '#ff6b8a', 5)
+    cub(0, 0, 0, 1.6, 0.6, 1.4, '#ff6b8a', 5)
+  }
 }
 function chickenModel() {
   for (let j of [-1, 1]) cub(0, j, 0, 0.6, 0.7, 2.7, brass)
@@ -758,5 +829,31 @@ function detail(o, r) {
     case 'trader':
       visitorModel(o)
       break
+    case 'bin':
+      plank(0, -6, 0, 20, 11, 10, board)
+      plank(0, -6, 10, 21, 12, 2.2, cedar)
+      for (let s of [-1, 1]) cub(s * 7, -6, 0, 1.6, 11.6, 12.4, iron)
+      cub(0, -0.2, 4, 5, 0.6, 4, brass)
+      break
+    case 'silo':
+      for (let i = 0; i < 3; i++) cub(0, -10, 0, 22, 22, 52, i % 2 ? '#c3c8c0' : '#d7d8cd', 4, (i * PI) / 6)
+      for (let z of [16, 34])
+        for (let i = 0; i < 3; i++) cub(0, -10, z, 22.5, 22.5, 3, '#bd3928', 0, (i * PI) / 6)
+      for (let j = 0; j < 6; j++)
+        cub(0, -10, 52 + j * 2.2, 22 - j * 3.4, 22 - j * 3.4, 2.3, j % 2 ? '#dc4d2b' : '#953029', 4, j * 0.5)
+      plank(0, 1, 0, 8, 1.4, 13, beam)
+      break
+    case 'sprinkler': {
+      let h = (S.clock / 60) % 24
+      cub(0, 0, 0, 2.4, 2.4, 4.4, iron)
+      cub(0, 0, 4.4, 4.5, 1.2, 1, brass, 0, elapsed * 5)
+      if (h > 6 && h < 9 && !raining() && r < 150)
+        for (let j = 0; j < 8; j++) {
+          let a = elapsed * 5 + (j % 2) * PI,
+            q = 2 + (j >> 1) * 4
+          cub(cos(a) * q, sin(a) * q, 5.5 - q * 0.2, 1, 1, 1, '#9ef1ff', 5)
+        }
+      break
+    }
   }
 }

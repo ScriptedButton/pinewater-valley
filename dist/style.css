@@ -1120,3 +1120,25 @@ body.classic #world:active {
     white-space: normal;
   }
 }
+.hearts {
+  color: #ff7c9e;
+  font-size: 14px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+.hearts i {
+  color: #5c4a63;
+  font-style: normal;
+}
+.speaker.pup b {
+  width: 100px;
+  height: 84px;
+}
+.speaker.pup {
+  min-height: 110px;
+  background: linear-gradient(115deg, #4f6b3f, #2a3a2c);
+}
+#petname {
+  width: 150px;
+  flex: 0 1 150px;
+}
