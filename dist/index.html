@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#19202b" />
+    <title>Pinewater Valley</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="world" aria-label="Pinewater Valley game world"></canvas>
+    <div id="hud">
+      <div id="reticle"></div>
+      <div id="lookTip" hidden></div>
+      <div id="meters" class="panel">
+        <button id="portrait" data-do="profile" aria-label="Character"></button>
+        <div id="gauges">
+          <div class="bar"><i id="hp"></i><span id="hpt"></span><b data-icon="heart"></b></div>
+          <div class="bar"><i id="en"></i><span id="ent"></span><b data-icon="bolt"></b></div>
+        </div>
+      </div>
+      <div id="wallet">
+        <button class="panel" id="funds" data-do="bag"><b data-icon="coin"></b><span id="coins"></span></button>
+        <button class="panel" id="swapView" data-do="camera" aria-keyshortcuts="V">
+          <svg viewBox="0 0 20 16" width="22" height="18" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#ffcf5d" d="M6 0h8v2h5v2h1v10h-1v2H1v-2H0V4h1V2h5z" />
+            <path fill="#623e40" d="M7 4h6v2h2v6h-2v2H7v-2H5V6h2z" />
+            <path fill="#66cac2" d="M8 6h4v2h1v3h-1v1H8v-1H7V8h1z" />
+            <path fill="#fff5d5" d="M8 6h2v2H8zm8-2h2v2h-2z" />
+          </svg>
+          <span id="nextView">2D</span><kbd>V</kbd>
+        </button>
+        <button
+          class="panel"
+          id="lookButton"
+          data-do="freelook"
+          aria-label="Free look"
+          aria-keyshortcuts="L"
+          aria-pressed="false"
+          title="Free look (L) · Move one finger without clicking"
+        >
+          <svg viewBox="0 0 20 14" width="21" height="16" aria-hidden="true" shape-rendering="crispEdges">
+            <path fill="#ffcf5d" d="M6 0h8v2h3v2h2v2h1v2h-1v2h-2v2h-3v2H6v-2H3v-2H1V8H0V6h1V4h2V2h3z" />
+            <path fill="#31273a" d="M6 2h8v2h2v2h2v2h-2v2h-2v2H6v-2H4V8H2V6h2V4h2z" />
+            <path fill="#74d2c3" d="M8 3h4v2h2v4h-2v2H8V9H6V5h2z" />
+            <path fill="#21354a" d="M8 5h4v4H8z" />
+            <path fill="#fff5d5" d="M7 4h2v2H7z" />
+          </svg>
+          <span>Look</span><kbd>L</kbd>
+        </button>
+      </div>
+      <div id="northeast">
+        <div id="meta">
+          <button class="panel" data-do="journal" id="clock">
+            <b id="weather"></b><span><small id="day"></small><span id="hour"></span></span>
+          </button>
+          <button id="pause" data-do="pause" class="panel" aria-label="Pause and settings"><i></i><i></i></button>
+        </div>
+        <button id="radar" aria-label="Open map" data-do="map">
+          <canvas id="mini" width="116" height="116"></canvas><em>N</em><kbd>M</kbd>
+        </button>
+      </div>
+      <button id="quest" data-do="journal">
+        <b data-icon="book"></b><span><strong id="title"></strong><span id="task"></span></span>
+      </button>
+      <div id="bar"></div>
+      <div id="quick">
+        <button data-do="bag" class="slot" aria-label="Inventory"><b data-icon="bag"></b><kbd>I</kbd></button
+        ><button data-do="journal" class="slot" aria-label="Journal"><b data-icon="book"></b><kbd>J</kbd></button>
+      </div>
+      <div id="routeHud"></div>
+      <div id="msg" role="status"></div>
+      <div id="pop"></div>
+      <div id="hint"></div>
+      <div id="special"></div>
+      <div id="pad"><div id="stick"></div></div>
+      <div id="actions">
+        <button id="use" aria-label="Use equipped tool"></button
+        ><button id="interact" aria-label="Interact" data-do="act"><b data-icon="hand"></b></button>
+      </div>
+      <button id="cancel" data-do="cancel" class="panel">Done</button>
+      <div id="fishing"></div>
+    </div>
+    <div id="cover" hidden>
+      <section id="menu" class="panel" role="dialog" aria-modal="true">
+        <header>
+          <h1 id="heading"></h1>
+          <button data-do="close" aria-label="Close" class="cross">×</button>
+        </header>
+        <nav id="tabs"></nav>
+        <main id="body"></main>
+      </section>
+    </div>
+    <input id="upload" type="file" hidden accept="application/json,.json" />
+    <script src="art.js"></script>
+    <script src="world.js"></script>
+    <script src="play.js"></script>
+    <script src="valley.js"></script>
+    <script src="spaces.js"></script>
+    <script src="engine.js"></script>
+    <script src="models.js"></script>
+    <script src="classic.js"></script>
+    <script src="ui.js"></script>
+    <script src="render.js"></script>
+  </body>
+</html>

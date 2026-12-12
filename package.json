@@ -1,0 +1,16 @@
+{
+  "name": "pinewater-valley",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.2.0",
+    "@fontsource/nunito": "^5.2.0",
+    "@fontsource/silkscreen": "^5.2.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.5.0"
+  },
+  "scripts": {
+    "test": "node tests/gameplay.cjs && node tests/cameras.cjs"
+  }
+}
