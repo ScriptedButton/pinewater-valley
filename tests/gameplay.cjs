@@ -32,7 +32,7 @@ const env = {
   localStorage: { getItem: () => null, setItem: noop },
   assert: require('assert').strict,
 }
-const src = ['art', 'world', 'play', 'valley', 'spaces', 'engine', 'models']
+const src = ['art', 'world', 'play', 'valley', 'magic', 'alchemy', 'wizard-art', 'spaces', 'engine', 'models']
   .map((k) => fs.readFileSync('dist/' + k + '.js', 'utf8'))
   .join('\n')
 vm.runInNewContext(

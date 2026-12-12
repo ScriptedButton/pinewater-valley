@@ -1,0 +1,385 @@
+/* Field grimoire */
+#gauges {
+  gap: 3px;
+}
+#gauges .bar {
+  height: 19px;
+}
+#gauges .bar b {
+  width: 23px;
+  height: 23px;
+}
+#mp {
+  background: linear-gradient(#d6abff 0 23%, #9e71ef 23% 74%, #7541c2 74%);
+}
+#bar [data-do='slot6'] {
+  box-shadow:
+    inset 0 0 0 2px #b199f0,
+    inset 0 0 0 4px #453467,
+    0 3px #10182483;
+  background: linear-gradient(#614793, #332953);
+}
+#bar [data-do='slot6'] small {
+  left: 0;
+  right: 0;
+  color: #ffedb1;
+  bottom: 3px;
+  text-shadow:
+    1px 1px #19112c,
+    -1px -1px #19112c,
+    0 1px 2px #19112c;
+  font-size: clamp(15px, 1.6vw, 20px);
+}
+#bar [data-do='slot6'] b {
+  margin: 0 0 9px 0;
+}
+#quest {
+  max-width: calc(50vw - var(--slot) * 3.5 - 52px);
+}
+#menu.arcane {
+  width: min(600px, 100%);
+  background: linear-gradient(#312949, #212136 320px);
+  box-shadow:
+    0 15px 45px #0d102488,
+    inset 0 0 0 2px #dbb379,
+    inset 0 0 0 5px #453956;
+}
+.arcane h1 {
+  font-size: 35px;
+}
+.arcane h1:before {
+  content: '✦';
+  font-size: 0.65em;
+  color: #ecc8ff;
+  margin-right: 10px;
+  vertical-align: 10%;
+}
+.arcane #tabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  overflow: visible;
+}
+#menu.arcane #tabs button {
+  padding: 6px 2px;
+}
+#menu.arcane #tabs:empty {
+  display: none;
+}
+.arcane .card,
+.arcane .row {
+  background: #333249;
+  border-color: #54506a;
+}
+.arcane .row > div:first-of-type {
+  min-width: 0;
+}
+.arcane h2 {
+  margin: 6px 0;
+}
+.arcane p {
+  font-size: 14px;
+  line-height: 1.45;
+}
+.arcane .row b,
+.arcane .alchemyHead b {
+  filter: drop-shadow(0 3px #15152788);
+}
+.skyArt,
+.skyChart,
+.speaker,
+.alchemyHead,
+.lesson {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #70618d;
+  border-radius: 9px;
+  background: #23213f;
+  margin-bottom: 8px;
+}
+.skyArt {
+  min-height: 120px;
+  padding: 12px 14px;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+}
+.skyArt > img,
+.skyChart > img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: right center;
+  z-index: -2;
+}
+.skyArt:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, #1d1739f5, #261d51bc 42%, transparent 76%);
+  z-index: -1;
+}
+.skyArt small {
+  font: 11px Silk;
+  color: #debaff;
+}
+.skyArt h2 {
+  margin: 0 0 6px;
+  color: #fff3ce;
+  font-size: 33px;
+}
+.skyArt span {
+  font: 18px Jersey;
+  color: #f2e9ff;
+}
+.arcMeter {
+  height: 9px;
+  background: #191a2a;
+  border: 2px solid #191a2a;
+  border-radius: 3px;
+  overflow: hidden;
+  width: 163px;
+}
+.arcMeter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #ad87f7, #7de7ed);
+}
+.mageStrip,
+.mageStrip span,
+.lesson,
+.alchemyHead,
+.speaker,
+.cropTabs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mageStrip {
+  font: 21px Jersey;
+  justify-content: space-between;
+  margin: 6px 4px 12px;
+  color: #ffdb86;
+}
+.mageStrip span {
+  gap: 4px;
+}
+.mageStrip span:first-child {
+  color: #debfff;
+}
+.mageStrip span:nth-child(2) {
+  color: #93f6ee;
+}
+.mageStrip b {
+  width: 23px;
+  height: 23px;
+}
+.lesson,
+.alchemyHead,
+.speaker {
+  padding: 12px;
+  gap: 12px;
+}
+.lesson {
+  background: #3e3358;
+  border-color: #856694;
+  justify-content: space-between;
+}
+.lesson h3,
+.buyer {
+  color: #98efe6;
+}
+.lesson p,
+.alchemyHead p,
+.speaker p {
+  margin: 2px 0 0;
+}
+.alchemyHead > b {
+  width: 60px;
+  height: 60px;
+}
+.alchemyHead > div {
+  flex: 1;
+}
+.alchemyHead h2,
+.speaker h2 {
+  margin: 0;
+}
+.speaker b {
+  width: 84px;
+  height: 108px;
+}
+.speaker {
+  background: linear-gradient(115deg, #484175, #292440);
+  min-height: 150px;
+}
+.speaker h2 small {
+  color: #ffa2aa;
+}
+.speaker p {
+  font-size: 16px;
+}
+.arcane #body > .btns {
+  margin: 10px 0;
+}
+.cropTabs {
+  gap: 4px;
+  margin-bottom: 14px;
+}
+#menu .cropTabs button {
+  display: flex;
+  flex: 1;
+  gap: 3px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  min-width: 0;
+}
+.cropTabs b {
+  width: 35px;
+  height: 35px;
+}
+.skyChart {
+  height: 174px;
+  isolation: isolate;
+}
+.skyChart > img {
+  object-position: left center;
+  filter: brightness(0.6);
+}
+.skyChart svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 4px #e0a8fc);
+}
+.skyChart span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #b793ef;
+  background: #2e244d;
+  box-shadow: 0 0 12px #e4a5ff66;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.skyChart span.lit {
+  border-color: #fff0ba;
+  background: #744572;
+  box-shadow: 0 0 16px #ffe988;
+}
+.skyChart span small {
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  background: #ffdf88;
+  color: #2a193c;
+  padding: 1px 6px;
+  border-radius: 50%;
+}
+.skyChart b {
+  width: 36px;
+  height: 36px;
+}
+@media (max-width: 810px), (max-height: 510px) {
+  #quest {
+    max-width: 175px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --slot: clamp(36px, 12.3vw, 49px);
+  }
+  #menu.arcane {
+    padding: 12px 9px;
+  }
+  .arcane h1 {
+    font-size: 30px;
+  }
+  #menu.arcane #tabs button {
+    font-size: 18px;
+    min-height: 37px;
+  }
+  .mageStrip {
+    font-size: 18px;
+    margin: 6px 0 10px;
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .mageStrip b {
+    width: 18px;
+    height: 18px;
+  }
+  .alchemyHead,
+  .speaker,
+  .lesson {
+    padding: 9px;
+    gap: 8px;
+  }
+  .alchemyHead > b {
+    width: 40px;
+    height: 40px;
+  }
+  .speaker b {
+    width: 62px;
+    height: 82px;
+  }
+  .skyArt {
+    min-height: 108px;
+  }
+  .skyArt:before {
+    background: linear-gradient(90deg, #191336ee, #261d5199 53%, transparent);
+  }
+  #menu .cropTabs button {
+    font-size: 18px;
+  }
+  .arcane .row .btns {
+    align-items: stretch;
+  }
+  #bar [data-do='slot6'] small {
+    font-size: 14px;
+    bottom: 1px;
+  }
+  #bar [data-do='slot6'] b {
+    margin: 0 0 6px;
+  }
+  #msg {
+    width: max-content;
+  }
+}
+@media (max-width: 370px) {
+  .arcane .row {
+    flex-wrap: wrap;
+  }
+  .arcane .row > div:first-of-type {
+    flex-basis: 76%;
+  }
+  .arcane .row .btns {
+    flex-direction: row;
+    margin-left: 42px;
+  }
+  .arcane .row .btns:empty {
+    display: none;
+  }
+  .arcane h1 {
+    font-size: 26px;
+  }
+}
+@media (max-height: 510px) {
+  .arcane header h1 {
+    font-size: 27px;
+  }
+  .arcane #tabs {
+    margin-top: 5px;
+  }
+  .arcane #body {
+    margin-top: 6px;
+  }
+  .arcane .skyArt {
+    min-height: 95px;
+    padding: 6px 10px;
+  }
+}

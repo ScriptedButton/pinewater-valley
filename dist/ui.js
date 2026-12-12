@@ -72,11 +72,15 @@ function updateBar() {
             '<kbd>' +
             (i + 1) +
             '</kbd>' +
-            (i === 2 ? '<small id="ammo"></small>' : '') +
+            (i === 2 ? '<small id="ammo"></small>' : i === 6 ? '<small>Magic</small>' : '') +
             '</button>',
         )
         .join('')
-  $('use').innerHTML = currentCar() ? 'Exit' : fishing ? 'Reel' : iconHTML(toolArt[slot])
+  $('use').innerHTML = currentCar()
+    ? 'Exit'
+    : fishing
+      ? 'Reel'
+      : iconHTML(slot === 6 ? 'wand' : toolArt[slot])
   $('interact').style.display = slot === 0 || currentCar() ? 'none' : ''
   $('cancel').classList.toggle('on', !!(ghost || fishing))
   $('world').style.cursor = slot === 2 || ghost ? 'crosshair' : classic ? 'pointer' : 'grab'
@@ -114,6 +118,8 @@ function hud() {
     $(q).style.width = S[q] + '%'
     setText(q + 't', round(S[q]) + ' / 100')
   }
+  $('mp').style.width = (magic().mana / maxMana()) * 100 + '%'
+  setText('mpt', floor(magic().mana) + ' / ' + maxMana())
   setText('coins', inv.coin)
   setText('ammo', inv.gun)
   let h = floor(S.clock / 60) % 24,
@@ -132,7 +138,10 @@ function hud() {
   let o = focused(),
     msg = actionHint(o)
   if ($('lookTip')) $('lookTip').hidden = !S.tutorial || !!mode || freeLook
-  setText('hint', msg && !currentCar() && !ghost && !fishing && slot !== 2 ? (isTouch() ? '' : '[E]  ') + msg : '')
+  setText(
+    'hint',
+    msg && !currentCar() && !ghost && !fishing && slot !== 2 ? (isTouch() ? '' : '[E]  ') + msg : '',
+  )
   let k = region(p.x, p.y)
   setText(
     'special',
@@ -144,22 +153,28 @@ function hud() {
             : ghost === 'salvage'
               ? 'Tap a structure'
               : 'Tap open ground')
-      : slot === 3
-        ? goods[crops[S.seedType]] + '  ·  ' + inv.seed + ' seeds  ·  Tap hoe to change'
-        : fishing
-          ? ''
-          : slot === 5
-            ? 'Cast near water'
-            : currentCar()
-              ? (velocity < 0 ? 'R  ' : '') +
-                round(abs(velocity) * 0.37) +
-                ' km/h  ·  ' +
-                (dist(p, k) < 166 ? k.name : districts[k.b])
-              : slot === 2
-                ? arms[S.gunType || 0][0] + '  ·  ' + inv.gun + '  ·  Tap again to switch'
-                : slot === 1
-                  ? 'Axe & pick'
-                  : '',
+      : slot === 6
+        ? spells[magic().spell][0] +
+          ' · ' +
+          spells[magic().spell][2] +
+          ' mana · ' +
+          (isTouch() ? 'Tap wand' : 'R or Space')
+        : slot === 3
+          ? goods[crops[S.seedType]] + '  ·  ' + inv.seed + ' seeds  ·  Tap hoe to change'
+          : fishing
+            ? ''
+            : slot === 5
+              ? 'Cast near water'
+              : currentCar()
+                ? (velocity < 0 ? 'R  ' : '') +
+                  round(abs(velocity) * 0.37) +
+                  ' km/h  ·  ' +
+                  (dist(p, k) < 166 ? k.name : districts[k.b])
+                : slot === 2
+                  ? arms[S.gunType || 0][0] + '  ·  ' + inv.gun + '  ·  Tap again to switch'
+                  : slot === 1
+                    ? 'Axe & pick'
+                    : '',
   )
   setText('routeHud', S.route ? 'Parcel to ' + S.route.name + ' · ' + ceil(S.route.end - S.time) + 's' : '')
   if (fishing) {
@@ -206,6 +221,8 @@ function tone(h, d, v = 0.19, type = 'sine', end = 0, delay = 0) {
 function sound(k) {
   if (k === 'win') {
     ;[392, 494, 587, 784].forEach((f, i) => tone(f, 0.45, 0.18, 'triangle', 0, 0.09 * i))
+  } else if (k === 'magic') {
+    ;[523, 784, 1046, 1568].forEach((f, i) => tone(f, 0.54, 0.14, 'sine', 0, i * 0.055))
   } else if (k === 'shot') tone(231, 0.17, 0.34, 'sawtooth', 28)
   else if (k === 'zap') tone(760, 0.23, 0.14, 'triangle', 86)
   else if (k === 'water') tone(250, 0.24, 0.22, 'sine', 680)
@@ -451,13 +468,14 @@ window.addEventListener('keydown', (e) => {
     else openMenu('pause')
     return
   }
-  let m = { m: 'map', i: 'bag', j: 'journal', b: 'build', h: 'guide', c: 'craft' }[k]
+  let m = { g: 'magic', 7: 'magic', m: 'map', i: 'bag', j: 'journal', b: 'build', h: 'guide', c: 'craft' }[k]
   if (m) {
     if (mode === m) closeMenu()
     else if (m !== 'build' || !currentCar()) openMenu(m)
     return
   }
   if (mode) return
+  if (k === 'r') return cast(magic().spell)
   keys[k] = true
   if (+k >= 1 && +k <= 6) select(+k - 1)
   if (k === 'e' || k === 'f') useTool(null, true)
@@ -485,7 +503,15 @@ document.addEventListener('visibilitychange', () => {
 })
 
 const btn = (cmd, title, cl = '', disabled = false) =>
-  '<button data-do="' + cmd + '" class="' + cl + '" ' + (disabled ? 'disabled' : '') + '>' + title + '</button>'
+  '<button data-do="' +
+  cmd +
+  '" class="' +
+  cl +
+  '" ' +
+  (disabled ? 'disabled' : '') +
+  '>' +
+  title +
+  '</button>'
 const card = (h, b, action = '') =>
   '<div class="card"><h2>' + h + '</h2><p>' + b + '</p><div class="btns">' + action + '</div></div>'
 const row = (ic, h, desc, action = '') =>
@@ -506,6 +532,7 @@ const cost = (b) =>
   '</span>'
 const titleCase = (k) => k[0].toUpperCase() + k.slice(1)
 const headerNames = {
+  ...arcaneTitles,
   gear: 'Ranger gear',
   collection: 'River almanac',
   routes: 'Courier runs',
@@ -539,6 +566,7 @@ const navGroups = [
   { pause: 'Options', guide: 'Guide', save: 'Saves' },
   { market: 'Sell', supply: 'Buy', jobs: 'Jobs', routes: 'Runs' },
   { map: 'Map', travel: 'Travel' },
+  arcanePages,
 ]
 let backMode = '',
   pendingSave = null,
@@ -605,6 +633,7 @@ function openMenu(m, keep = false) {
   let prev = mode,
     scroll = keep ? $('body').scrollTop : 0
   if (m !== 'build' && slot === 4 && !ghost) slot = 0
+  if (m === 'market') marketOpen = true
   if (!prev) {
     marketOpen = m === 'market'
     backMode = m
@@ -613,6 +642,7 @@ function openMenu(m, keep = false) {
   release()
   $('cover').hidden = false
   $('heading').textContent = headerNames[m]
+  $('menu').classList.toggle('arcane', Object.hasOwn(arcaneTitles, m))
   let nav = navGroups.find((g) => g[backMode] && g[m]) || navGroups.find((g) => g[m]) || {}
   if (m === 'jobs' && marketOpen) nav = navGroups[3]
   $('tabs').innerHTML = Object.entries(nav)
@@ -624,12 +654,18 @@ function openMenu(m, keep = false) {
     ready = statQ >= q[4],
     a = region(p.x, p.y),
     seasonName = ['Spring', 'Summer', 'Autumn', 'Winter'][season()]
-  let funds = '<div class="split"><h3>' + locationLabel() + '</h3><strong>' + inv.coin + ' crowns</strong></div>'
-  html = extraMenu(m)
+  let funds =
+    '<div class="split"><h3>' + locationLabel() + '</h3><strong>' + inv.coin + ' crowns</strong></div>'
+  html = Object.hasOwn(pages, m) ? pages[m]() : extraMenu(m)
   if (m === 'pause') {
     html = card(
       locationLabel(),
-      seasonName + ' · Day ' + day() + ' · Level ' + level() + '<br>Progress saves automatically in this browser.',
+      seasonName +
+        ' · Day ' +
+        day() +
+        ' · Level ' +
+        level() +
+        '<br>Progress saves automatically in this browser.',
       btn('close', 'Resume', 'primary') +
         btn('saveNow', 'Save now') +
         btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
@@ -671,6 +707,11 @@ function openMenu(m, keep = false) {
       'Around the valley',
       'Tap the camera beside your coins or press V to swap views any time. In 3D, swipe with two fingers, click and drag, or use the arrow keys to look around on foot. Press L for one-finger or mouse look, then L or Esc to release. In classic 2D, the arrow keys move you across the map. Both views support the stick, WASD, Shift to run and tap to walk. Walk through doors or tap them. Tap furniture or press E to interact. Space uses your tool. Keys 1–6 switch tools.',
       '',
+    )
+    html += card(
+      'Wizardry',
+      'Press G or tap Magic to cast spells, brew potions and improve crops. R repeats your bound spell. Sell to villagers marked in purple on the map. Find Mira just east of the farmhouse.',
+      btn('magic', 'Open grimoire', 'primary'),
     )
     const tips = [
       [
@@ -762,6 +803,12 @@ function openMenu(m, keep = false) {
       'Visit the red mailbox by your farmhouse to sell, buy and fill contracts. A workbench at camp unlocks advanced upgrades.',
       btn('guide', 'Field guide') + btn('map', 'Map') + btn('gear', 'Gear') + btn('collection', 'Fish log'),
     )
+    html += row(
+      'grimoire',
+      'Field grimoire',
+      magic().stock.reduce((a, b) => a + b, 0) + ' potions · ' + magic().dust + ' stardust',
+      btn('brew', 'Potions') + btn('strains', 'Cuttings'),
+    )
   } else if (m === 'profile') {
     let lv = level(),
       start = (lv - 1) ** 2 * 65,
@@ -826,6 +873,12 @@ function openMenu(m, keep = false) {
       '</p>' +
       (ready ? btn('claim', 'Claim reward', 'primary') : btn('track', 'Track objective', 'primary')) +
       '</div>'
+    html += row(
+      'grimoire',
+      'Wizard lessons',
+      magic().lesson + ' / ' + lessons.length + ' complete · ' + magic().sky + ' skies',
+      btn('magic', 'Grimoire', 'primary'),
+    )
     html += card(
       'Your valley',
       'Follow the story at your own pace. Progress counts even before a chapter opens.',
@@ -891,7 +944,12 @@ function openMenu(m, keep = false) {
         row(
           k,
           goods[k],
-          times[i] + 's watered · ' + price(k) + ' crowns today',
+          ceil(times[i] / growth(i)) +
+            's watered · ' +
+            gradeName(baseGrade(i)) +
+            '+ · ' +
+            price(k) +
+            ' crowns today',
           btn('seed:' + i, i === S.seedType ? 'Selected' : 'Choose', i === S.seedType ? 'primary' : ''),
         ),
       )
@@ -935,12 +993,28 @@ function openMenu(m, keep = false) {
           : ''),
     )
     html +=
+      row('cauldron', 'Alchemy', 'Brew potions for the valley.', btn('brew', 'Brew')) +
       '<h2>Cooking</h2>' +
-      food.map(([k, n, b, v], i) => row(k, n, v + ' trail meals' + cost(b), btn('cook:' + i, 'Cook'))).join('')
+      food
+        .map(([k, n, b, v], i) => row(k, n, v + ' trail meals' + cost(b), btn('cook:' + i, 'Cook')))
+        .join('')
   } else if (m === 'craft') {
     let workshop = !!insideBuilding() || objects.some((o) => o.k === 'bench' && near(o, p.x, p.y) < 50)
-    html = funds + row('seed', 'Seed saving', 'Turn a fresh crop into four seeds.', btn('saveSeed', 'Make seeds'))
-    html += row('heart', 'Trail rations', 'One trail meal' + cost({ wheat: 1, carrot: 1 }), btn('snack', 'Craft'))
+    html =
+      funds +
+      row(
+        'wand',
+        'Wizardry',
+        'Spend stardust on spells and crops.',
+        btn('study', 'Gear') + btn('strains', 'Crops'),
+      ) +
+      row('seed', 'Seed saving', 'Turn a fresh crop into four seeds.', btn('saveSeed', 'Make seeds'))
+    html += row(
+      'heart',
+      'Trail rations',
+      'One trail meal' + cost({ wheat: 1, carrot: 1 }),
+      btn('snack', 'Craft'),
+    )
     html += row('gun', 'Supply pack', '30 rounds' + cost({ ore: 1, stone: 2 }), btn('ammo', 'Craft'))
     html +=
       '<h2>Permanent upgrades</h2><p>' +
@@ -1168,6 +1242,8 @@ function setupAtlas() {
 }
 function replaceWorld(s) {
   S = s
+  target = null
+  strain = offer = 0
   p = S
   inv = S.inv
   slot = 0
@@ -1205,6 +1281,7 @@ $('upload').onchange = async (e) => {
       schema = fresh()
     if (
       s.v !== 4 ||
+      !validMagic(s.magic) ||
       /[<>&\\]/.test(raw) ||
       !s.cars?.length ||
       !Array.isArray(s.built) ||
@@ -1240,7 +1317,18 @@ $('upload').onchange = async (e) => {
     if (Object.values(s.decor).some((v) => !Array.isArray(v) || !v.every(Number.isInteger))) throw 0
     if (
       s.cars.some((o) => o.k !== 'car' || ![0, 1, 2].includes(o.model)) ||
-      s.built.some((o) => !Object.hasOwn(plans, o.k)) ||
+      s.built.some(
+        (o) =>
+          !Object.hasOwn(plans, o.k) ||
+          (o.k === 'plot' &&
+            ((o.crop != null &&
+              (!Number.isInteger(o.crop) ||
+                o.crop < 0 ||
+                o.crop >= crops.length ||
+                !Number.isFinite(o.grow))) ||
+              (o.charm != null && ![1, 2].includes(o.charm)) ||
+              (o.echo != null && (!Number.isSafeInteger(o.echo) || o.echo < 1)))),
+      ) ||
       s.zoom < 0.8 ||
       s.zoom > 1.6 ||
       s.driving >= s.cars.length ||
@@ -1257,7 +1345,8 @@ $('upload').onchange = async (e) => {
 function doAction(command) {
   let [k, v] = command.split(':'),
     i = Number(v)
-  if (extraAction(k, v, i)) return
+  if (k === 'slot6') return openMenu('magic')
+  if (wizardAction(k, i) || extraAction(k, v, i)) return
   if (k.startsWith('slot')) return select(Number(k.slice(4)))
   if (headerNames[k]) return openMenu(k)
   if (k === 'camera') return switchCamera()

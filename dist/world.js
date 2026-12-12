@@ -38,8 +38,16 @@ const id = (x, y) => x + ',' + y,
   dist = (a, b) => hypot(a.x - b.x, a.y - b.y),
   Pt = (x, y) => ({ x, y }),
   grid = (n) => round(n / 20) * 20
-const slotNames = ['Interact', 'Axe & pick', 'Ranger rifle', 'Farm', 'Build', 'Fishing rod'],
-  toolArt = ['hand', 'axe', 'gun', 'hoe', 'build', 'rod']
+const slotNames = [
+    'Interact',
+    'Axe & pick',
+    'Ranger rifle',
+    'Farm',
+    'Build',
+    'Fishing rod',
+    'Grimoire · Spells, potions & crops',
+  ],
+  toolArt = ['hand', 'axe', 'gun', 'hoe', 'build', 'rod', 'grimoire']
 const starts = [
     'Ember',
     'Juniper',
@@ -223,7 +231,9 @@ function roadY(x, j = 0) {
   return (
     j * GRID +
     round(
-      sin((d / GRID) * TAU * 2) * 6 + sin((d / GRID) * TAU) ** 2 * 18 + sin((d / GRID) * TAU) ** 2 * 16 * sin(j),
+      sin((d / GRID) * TAU * 2) * 6 +
+        sin((d / GRID) * TAU) ** 2 * 18 +
+        sin((d / GRID) * TAU) ** 2 * 16 * sin(j),
     )
   )
 }
@@ -413,6 +423,9 @@ function POIs(i, j) {
     add('bench', 108, 74)
     add('well', 148, -48)
     add('sign', 35, 49)
+    add('trader', -20, -65, 0)
+    add('trader', 64, 28, 1)
+    add('trader', -28, 94, 2)
     for (let h = 0; h < 6; h++) add('fence', 30 + h * 20, -87)
     for (let h = 0; h < 4; h++) add('fence', -166 + h * 20, 65)
     for (let [a, b, v] of [
@@ -469,7 +482,10 @@ function POIs(i, j) {
     add('lamp', -43, 29)
     add('lamp', 31, -31)
     add('sign', 36, 26)
-    add('trader', -63, -20, floor(R() * 8))
+    // Preserve the random sequence for pre-magic maps.
+    R()
+    add('trader', -63, -20, 3 + style)
+    add('trader', 88, 37, (style + 1) % 3)
     add('box', -170, 104)
     for (let n = 0; n < 4; n++) add('fence', 71 + n * 20, 109)
     for (let n = 0; n < 6; n++) add('bush', -175 + n * 21, -110 - floor(R() * 16), 3 + floor(R() * 6))
@@ -526,7 +542,9 @@ function chunk(i, j) {
         ][a.b],
       ),
       version =
-        k === 'tree' ? col * 10 + (a.b === 2 || a.b === 4 ? 4 + floor(r() * 2) : floor(r() * 6)) : floor(r() * 9)
+        k === 'tree'
+          ? col * 10 + (a.b === 2 || a.b === 4 ? 4 + floor(r() * 2) : floor(r() * 6))
+          : floor(r() * 9)
     objs.push({ x, y, k, v: version, id: id(x, y) + k })
   }
   // Keep generated ground cover clear of a station even across chunk edges.
@@ -653,4 +671,5 @@ function loadScene() {
     ...S.cars.filter((o) => dist(o, p) < 2 * (radiusX + radiusY)),
   )
   solids = objects.filter((o) => sizes[o.k])
+  for (let o of objects) if (o.k === 'trader') positionVisitor(o)
 }

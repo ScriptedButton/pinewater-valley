@@ -263,6 +263,7 @@ function eat() {
 }
 function tickWorld(dt) {
   S.time += dt
+  recharge(dt)
   S.clock += dt * 3
   if (weatherDay !== day()) {
     weatherDay = day()
@@ -277,8 +278,7 @@ function tickWorld(dt) {
   for (let o of S.built)
     if (o.k === 'plot' && o.crop != null && o.grow < times[o.crop]) {
       if (!o.wet && (raining() || wells.some((a) => dist(o, a) <= 110))) o.wet = 1
-      o.grow +=
-        dt * (o.wet ? 1 : 0.41) * (1 + 0.24 * up('farm')) * (season() === 0 ? 1.12 : season() === 3 ? 0.85 : 1)
+      o.grow += dt * (o.wet ? 1 : 0.41) * growth(o.crop)
     }
 }
 let weSeason = season()
@@ -286,6 +286,7 @@ function sleep(h) {
   let t = h ? 180 : (1860 - (S.clock % 1440)) % 1440 || 1440
   tickWorld(t / 3)
   S.hp = S.en = 100
+  magic().mana = maxMana()
   closeMenu()
   say(h ? 'Well rested' : 'A new morning in the valley')
   save()
@@ -331,34 +332,16 @@ function farm(o) {
   if (o.crop != null) {
     let k = crops[o.crop]
     if (o.grow >= times[o.crop]) {
-      let n = (S.built.some((a) => a.k === 'barn' && dist(a, o) < 180) ? 2 : 1) * (1 + floor(level() / 6))
-      inv[k] += n
-      inv.seed += Math.random() < 0.4 ? 1 : 0
-      label(o.x, o.y - 18, '+' + n + ' ' + goods[k])
-      inc('harvest', 1, 7)
-      o.crop = null
-      o.grow = 0
-      o.wet = 0
-      burst(o.x, o.y - 7, gold)
-      sound('pluck')
+      harvestMagic(o)
     } else if (!o.wet) {
       o.wet = 1
       sound('water')
       burst(o.x, o.y, '#91fbff')
       say('Watered  ·  ' + goods[k])
-    } else
-      say(
-        goods[k] +
-          '  ·  ' +
-          ceil(
-            (times[o.crop] - o.grow) /
-              (1 + 0.24 * up('farm')) /
-              (season() === 0 ? 1.12 : season() === 3 ? 0.85 : 1),
-          ) +
-          's left',
-      )
+    } else say(goods[k] + '  ·  ' + ceil((times[o.crop] - o.grow) / growth(o.crop)) + 's left')
   } else if (spend({ seed: 1 })) {
     o.crop = S.seedType
+    o.sown = stat('plant') + 1
     o.grow = 0
     inc('plant', 1, 4)
     burst(o.x, o.y, woods[2])
@@ -522,9 +505,11 @@ function interact(o) {
     case 'plot':
       farm(o)
       break
+    case 'trader':
+      openMenu('talk')
+      break
     case 'mail':
     case 'shop':
-    case 'trader':
       openMenu('market')
       break
     case 'garage':
@@ -582,7 +567,8 @@ function restoreTower() {
 function getPoint() {
   let aimed = !classic && aimAtGround()
   let r = ghost ? (classic ? 68 : clamp(aimed ? dist(aimed, p) : 105, 28, 142)) : 23
-  let u = mouse && dist(mouse, p) < (ghost ? 159 : 57) ? mouse : Pt(p.x + cos(heading) * r, p.y + sin(heading) * r)
+  let u =
+    mouse && dist(mouse, p) < (ghost ? 159 : 57) ? mouse : Pt(p.x + cos(heading) * r, p.y + sin(heading) * r)
   return { x: grid(u.x), y: grid(u.y - 10) + 10 }
 }
 function placeOK(o) {
@@ -662,7 +648,8 @@ function shoot(pt) {
   }
   let enemy = objects
     .filter(
-      (o) => o.k === 'drone' && dist(p, o) < 215 && (classic || cos(atan2(o.y - p.y, o.x - p.x) - heading) > 0.87),
+      (o) =>
+        o.k === 'drone' && dist(p, o) < 215 && (classic || cos(atan2(o.y - p.y, o.x - p.x) - heading) > 0.87),
     )
     .sort((a, b) => dist(p, a) - dist(p, b))[0]
   let angle = pt ? atan2(pt.y - p.y + 12, pt.x - p.x) : enemy ? atan2(enemy.y - p.y, enemy.x - p.x) : heading
@@ -722,6 +709,7 @@ function useTool(pt = null, explicit = false) {
     return
   }
   if (explicit) stopPath()
+  if (!explicit && slot === 6) return cast(magic().spell)
   if (classic && pt && insideBuilding()) return useRoomPoint(insideBuilding(), pt)
   if (ghost && !explicit) {
     if (pt && dist(pt, p) > 155) {
@@ -992,7 +980,7 @@ function walkTo(pt, o) {
   let goal = o || pt,
     visited = new Set(),
     q = [{ x: p.x, y: p.y, g: 0, score: 0 }]
-  let range = o ? 21 : 7
+  let range = o?.k === 'trader' ? 34 : o ? 21 : 7
   let distance = (a) => (o ? near(o, a.x, a.y) : dist(a, pt))
   for (let i = 0; i < 950 && q.length; i++) {
     let a = q.pop(),

@@ -53,7 +53,16 @@ function signText(text, x, y, z, maxWidth, bg = darkWood) {
       if (i < a.w && a.data[(j * a.w + i) * 4 + 3] > 95) {
         if (first === -1) first = i
       } else if (first >= 0) {
-        cub(x + ((i + first - a.w) / 2) * u, y + 1.1, z + (11 - j) * u, (i - first) * u, 0.4, u + 0.01, linen, 5)
+        cub(
+          x + ((i + first - a.w) / 2) * u,
+          y + 1.1,
+          z + (11 - j) * u,
+          (i - first) * u,
+          0.4,
+          u + 0.01,
+          linen,
+          5,
+        )
         first = -1
       }
     }
@@ -112,7 +121,8 @@ function cottage(o, range) {
       if (!garage && !barn) {
         plank(s * m, 2, 6, 21, 4, 4, board)
         plank(s * m, 2, 9, 22, 4.5, 1, cedar)
-        for (let j = -2; j <= 2; j++) flower(s * m + j * 3.5, 2, 10, j % 2 ? '#ff3c25' : white, 1 + (j % 2) * 0.2)
+        for (let j = -2; j <= 2; j++)
+          flower(s * m + j * 3.5, 2, 10, j % 2 ? '#ff3c25' : white, 1 + (j % 2) * 0.2)
       }
     } else cub(s * m, -1, 0, section, 2, tall, wall, 3)
     for (let a of [dw + 1, w - 1]) plank(s * a, 0, 0, 2.6, 4, tall + 1, darkWood)
@@ -157,7 +167,8 @@ function cottage(o, range) {
     cub(0, -h / 2, 103, 2, 2, 16, iron)
     cub(0, -h / 2, 118, 5, 5, 4, S.relays[o.id] ? '#4fffe7' : sin(elapsed * 5) > 0 ? '#ff433c' : '#8d2f39', 5)
   } else if (mill) {
-    for (let i = 0; i < 10; i++) cub(0, -h / 2, tall + i * 2, 50 - i * 4, 43 - i * 3.5, 2.4, roof[1 + (i % 2)], 4)
+    for (let i = 0; i < 10; i++)
+      cub(0, -h / 2, tall + i * 2, 50 - i * 4, 43 - i * 3.5, 2.4, roof[1 + (i % 2)], 4)
     for (let i of [30, 47]) {
       plank(0, -h * 0.5, i, 2 * w + 2, h + 2, 2.5, beam)
       cub(0, 0.6, i + 4, 7, 1, 9, '#553231', 1)
@@ -171,7 +182,15 @@ function cottage(o, range) {
         cub(u, 6, 52 + v, 2.8, 2, 2.8, darkWood)
         if (j >= 12) {
           let col = j % 10 === 2 ? board : linen
-          cub(u - 4.2 * sin(a), 6, 52 + v + 4.2 * cos(a), j % 10 === 2 ? 6 : 7, 1.5, j % 10 === 2 ? 6 : 7, col)
+          cub(
+            u - 4.2 * sin(a),
+            6,
+            52 + v + 4.2 * cos(a),
+            j % 10 === 2 ? 6 : 7,
+            1.5,
+            j % 10 === 2 ? 6 : 7,
+            col,
+          )
           cub(u - 7.5 * sin(a), 6.5, 52 + v + 7.5 * cos(a), 2, 1, 2, board)
         }
       }
@@ -469,12 +488,28 @@ function berry(o, range) {
   for (let i = 0; i < 7; i++)
     cub(r() * 17 - 9, r() * 8 - 4, 0.1, 7 + r() * 4, 7, 4 + r() * 8, leaves[o.v % 3][(i % 3) + 2], 2, 0.4 * i)
   if (o.v > 2 && range < 190)
-    for (let i = 0; i < 8; i++) cub(r() * 17 - 8, r() * 8, 7 + r() * 4, 1.6, 1.8, 1.9, o.v > 5 ? white : '#f43921')
+    for (let i = 0; i < 8; i++)
+      cub(r() * 17 - 8, r() * 8, 7 + r() * 4, 1.6, 1.8, 1.9, o.v > 5 ? white : '#f43921')
 }
 function garden(o, distance) {
   cub(0, 0, 0, 19.85, 19.85, 0.84, o.wet ? '#724029' : '#9e6033', 6)
   for (let j = -1; j <= 1; j++) cub(j * 6, 0, 0.84, 4.6, 19, 0.84, o.wet ? '#925032' : '#bf7848', 1)
   if (o.crop == null) return
+  if (o.charm || o.echo) {
+    for (let j = 0; j < 3; j++) {
+      let u = elapsed * 2 + j * 2.09
+      cub(
+        6 * cos(u),
+        6 * sin(u),
+        13 + 3 * sin(2 * u),
+        1.15,
+        1.15,
+        1.9,
+        o.echo ? '#ff98d7' : o.charm === 2 ? rune : amethyst,
+        5,
+      )
+    }
+  }
   let a = o.grow >= times[o.crop] ? 2 : o.grow > times[o.crop] / 2 ? 1 : 0,
     r = rng(o.x + o.y)
   if (o.crop === 1) {
@@ -510,7 +545,8 @@ function garden(o, distance) {
           cub(x, y, 6, 2, 2, 2, pine)
         } else if (o.crop === 3) cub(x, y + 1, 2, 3, 3, 3.8, '#ff7627')
         else
-          for (let j = 0; j < 3; j++) cub(x + 3 * cos(j * 2), y + 3 * sin(j * 2), h - 4 + j, 3.1, 3, 3, '#ff3b21')
+          for (let j = 0; j < 3; j++)
+            cub(x + 3 * cos(j * 2), y + 3 * sin(j * 2), h - 4 + j, 3.1, 3, 3, '#ff3b21')
       }
     }
   }
@@ -534,20 +570,31 @@ function flame(x, y, z) {
   }
   cub(x, y, z, 4, 4, 5, '#fff288', 5)
 }
-function person(x = 0, y = 0) {
-  for (let i of [-1, 1]) {
-    cub(x + i * 1.86, y, 0, 3, 3, 8, '#304562')
-    cub(x + i * 1.86, y + 0.6, 0, 3.4, 4.4, 2, darkWood)
-    cub(x + i * 4.5, y, 9, 2.3, 3.5, 5, glass)
-    cub(x + i * 4.5, y, 7, 2, 3, 2, '#ffb178')
+function person(x = 0, y = 0, coat = '#356389', scale = 1, type = -1, sick = false) {
+  function part(a, b, z, w, d, h, col) {
+    cub(x + (a - x) * scale, y + (b - y) * scale, z * scale, w * scale, d * scale, h * scale, col)
   }
-  cub(x, y, 7, 7, 4.4, 8, '#356389')
-  cub(x, y, 14, 8, 5, 2, '#e44921')
-  cub(x, y, 16, 6.8, 6, 6, '#ffb978')
-  cub(x, y, 21, 7.4, 6.7, 2.5, beam)
-  cub(x, y + 0.7, 23, 8, 9, 1.3, brass)
-  cub(x, y, 24, 7, 6, 2, board)
-  for (let i of [-1, 1]) cub(x + i * 1.7, y + 3.1, 18, 1, 0.5, 1.6, ink)
+  let skin = sick
+    ? '#bddd53'
+    : ['#ffbd8e', '#df965f', '#ad6249', '#f9c08c', '#b56e46', '#f6a673', '#bd7753', '#f6b072'][type] ||
+      '#ffb978'
+  if (type === 0) {
+    for (let i = 0; i < 5; i++)
+      part(x + i * 0.46, y, 24 + i * 1.7, 8 - i * 1.45, 8 - i * 1.45, 1.8, i === 1 ? gold : coat)
+  }
+  for (let i of [-1, 1]) {
+    part(x + i * 1.86, y, 0, 3, 3, 8, '#304562')
+    part(x + i * 1.86, y + 0.6, 0, 3.4, 4.4, 2, darkWood)
+    part(x + i * 4.5, y, 9, 2.3, 3.5, 5, coat)
+    part(x + i * 4.5, y, 7, 2, 3, 2, skin)
+  }
+  part(x, y, 7, 7, 4.4, 8, coat)
+  part(x, y, 14, 8, 5, 2, '#e44921')
+  part(x, y, 16, 6.8, 6, 6, skin)
+  part(x, y, 21, 7.4, 6.7, 2.5, beam)
+  part(x, y + 0.7, 23, 8, 9, 1.3, type === 0 ? coat : brass)
+  part(x, y, 24, 7, 6, 2, type >= 0 ? coat : board)
+  for (let i of [-1, 1]) part(x + i * 1.7, y + 3.1, 18, 1, 0.5, 1.6, ink)
 }
 function dogModel() {
   let t = sin(elapsed * 9),
@@ -693,7 +740,8 @@ function detail(o, r) {
       lantern(-12, 0, 12.4)
       break
     case 'fire':
-      for (let i = 0; i < 9; i++) cub(7 * sin(i * 0.698), 7 * cos(i * 0.698), 0, 4, 4, 3, stone[2 + (i % 2)], 0, i)
+      for (let i = 0; i < 9; i++)
+        cub(7 * sin(i * 0.698), 7 * cos(i * 0.698), 0, 4, 4, 3, stone[2 + (i % 2)], 0, i)
       for (let j = 0; j < 3; j++) cub(0, 0, j * 0.7, 11, 2, 2.6, beam, 1, (PI * j) / 3)
       flame(0, 0, 2)
       break
@@ -708,7 +756,7 @@ function detail(o, r) {
       cub(0, 0, 4.5, 8, 7, 0.4, cedar, 1)
       break
     case 'trader':
-      person()
+      visitorModel(o)
       break
   }
 }

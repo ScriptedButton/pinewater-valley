@@ -42,7 +42,8 @@ function groundObjects() {
     let i = round((p.x - 194) / GRID),
       rx = river(y, i),
       w = width(y)
-    if (rx + w < camX || rx - w > camX + worldW || abs(y - roadY(i * GRID + 194, round(y / GRID))) < 25) continue
+    if (rx + w < camX || rx - w > camX + worldW || abs(y - roadY(i * GRID + 194, round(y / GRID))) < 25)
+      continue
     for (let n = 0; n < 2; n++) {
       let j = hash(y - (y % 3), n + 91)
       if (j < 0.35) continue
@@ -95,6 +96,8 @@ function drawActor(o) {
     if (o.crop != null) {
       let stage = o.grow >= times[o.crop] ? 2 : o.grow > times[o.crop] / 2 ? 1 : 0
       draw('crop' + o.crop + stage, x, y + 1)
+      if (o.charm || o.echo)
+        glint(x + 4, y - 22 + sin(elapsed * 3) * 2, o.echo ? '#ff98d7' : o.charm === 2 ? rune : amethyst)
       if (!o.wet && stage < 2) box(x + 5, y, 3, 2, '#89e7ff')
     }
   } else if (k === 'car') {
@@ -119,19 +122,18 @@ function drawActor(o) {
         draw('gun', 8, 1, 0.9)
         if (flash > 0.1) box(17, -20, 4, 4, gold)
         c.restore()
-      } else if (slot === 3 || slot === 1 || slot === 5 || ghost || flash > 0) {
+      } else if (slot === 6 || slot === 3 || slot === 1 || slot === 5 || ghost || flash > 0) {
         c.save()
         c.translate(round(x) + face * 8, round(y - 11))
         c.scale(face, 1)
         c.rotate(flash > 0 ? 0.65 : -0.25)
-        draw(ghost ? 'build' : slot === 0 ? 'axe' : toolArt[slot], 4, 5, 0.84)
+        draw(ghost ? 'build' : slot === 0 ? 'axe' : slot === 6 ? 'wand' : toolArt[slot], 4, 5, 0.84)
         c.restore()
       }
     }
     if (S.tutorial) arrow(x, y - 49, white)
   } else if (k === 'trader') {
-    draw('hero00', x, y)
-    arrow(x, y - 45, gold)
+    drawVisitor(o)
   } else if (k === 'mill') {
     draw(k, x, y)
     c.save()
@@ -297,6 +299,13 @@ function paintClassic() {
   list.sort((a, b) => a.y - b.y)
   for (let o of list) if (visibleSprite(o)) drawActor(o)
   lighting()
+  if (!room)
+    for (let o of objects)
+      if (o.k === 'trader' && dist(p, o) < 185) {
+        let e = effectOf(o),
+          h = e === 4 ? 17 : e === 0 ? 18 : 36
+        textAt(visitorTag(o), o.x, o.y - lift(e) - h - 5, e >= 0 ? brews[e][7] : white, 13)
+      }
   for (let r of rounds) {
     line(r.x, r.y, r.x - r.dx * 0.04, r.y - r.dy * 0.04, r.hostile ? '#ff5637' : gold, 2)
     box(r.x, r.y, 2, 2, white)
@@ -360,9 +369,19 @@ function useClassicPoint(pt) {
     // Match the frontmost drawn sprite, including tall roofs and tree crowns.
     let sprite = objects
       .filter((t) => {
-        if (['drone', 'stump'].includes(t.k) || (kind && !['tree', 'bush', 'rock'].includes(t.k))) return false
+        if (['drone', 'stump'].includes(t.k) || (kind && !['tree', 'bush', 'rock'].includes(t.k)))
+          return false
         let w = max(t.k === 'tree' ? 25 : 10, bounds(t)[0])
-        let h = t.k === 'tree' ? 82 : t.k === 'car' ? 36 : t.k === 'plot' ? 18 : art[t.k]?.height || 24
+        let h =
+          t.k === 'tree'
+            ? 82
+            : t.k === 'car'
+              ? 36
+              : t.k === 'plot'
+                ? 18
+                : t.k === 'trader'
+                  ? 36
+                  : art[t.k]?.height || 24
         return abs(pt.x - t.x) < w && pt.y <= t.y + 4 && pt.y > t.y - h
       })
       .sort((a, b) => b.y - a.y)[0]
@@ -487,7 +506,13 @@ function drawClassicRoom(o) {
     border(-36, ry - 11, 72, 25, d.includes(1) ? '#ba3834' : '#296d70', d.includes(1) ? gold : '#6faaa1')
     for (let i = -2; i <= 2; i++)
       for (let j = -4; j <= 4; j++)
-        box(i * 13 - 4 + abs(j), ry + 1 + j, 9 - abs(j) * 2, 1, d.includes(1) ? (i % 2 ? white : gold) : '#83bcb1')
+        box(
+          i * 13 - 4 + abs(j),
+          ry + 1 + j,
+          9 - abs(j) * 2,
+          1,
+          d.includes(1) ? (i % 2 ? white : gold) : '#83bcb1',
+        )
     if (d.includes(2)) {
       border(19, -h - 42, 25, 45, stone[2], ink, 2)
       for (let i = 0; i < 5; i++)

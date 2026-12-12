@@ -30,7 +30,8 @@ function grass(a) {
       flower(0, 0, 0, col, 0.67 + l * 0.7)
       if (d < 14000) flower(1.7, 1, 0, col, 0.67 + l * 0.43)
     } else {
-      let col = b === 1 || season() === 2 ? '#e0b33a' : l > 0.64 ? '#bcdf45' : l < 0.36 ? '#529839' : '#89b933'
+      let col =
+        b === 1 || season() === 2 ? '#e0b33a' : l > 0.64 ? '#bcdf45' : l < 0.36 ? '#529839' : '#89b933'
       cub(0, 0, 0, 0.4, 0.56, 1.1 + 2.2 * l, col)
       cub(0.6, 0.3, 0, 0.5, 0.7, 1 + l, col)
     }
@@ -205,16 +206,29 @@ function heldModel() {
     cub(7.24, y, z - 0.62, 1.6, 1.58, 1.68, '#d98545')
     cub(7.3, y - 0.79, z - 0.32, 0.94, 0.58, 1.09, '#ffc16e')
     cub(7.24, y, z + 0.62, 1.3, 1.5, 0.34, '#e99958')
-    if (slot === 1 || slot === 3 || slot === 4 || slot === 5) {
+    if (slot === 1 || slot === 3 || slot === 4 || slot === 5 || slot === 6) {
       let h = slot === 5 ? 7 : 3.45
       for (let j = -3; j < h * 4; j++) {
         let t = j * 0.25
-        cub(7.7 + t * (0.32 + swing * 0.63), y - t * 0.12, z + t - swing * t * 0.45, 0.56, 0.52, 0.34, board, 1)
+        cub(
+          7.7 + t * (0.32 + swing * 0.63),
+          y - t * 0.12,
+          z + t - swing * t * 0.45,
+          0.56,
+          0.52,
+          0.34,
+          board,
+          1,
+        )
       }
       let tx = 7.7 + h * (0.32 + swing * 0.63),
         ty = y - h * 0.12,
         tz = z + h - swing * h * 0.45
-      if (slot === 5) {
+      if (slot === 6) {
+        cub(tx, ty, tz - 0.42, 1, 1, 0.45, gold)
+        cub(tx, ty, tz, 0.88, 0.88, 1, spells[magic().spell][4], 5, elapsed)
+        cub(tx, ty, tz + 1, 0.4, 0.4, 0.22, white, 5)
+      } else if (slot === 5) {
         cub(tx, ty, tz, 0.4, 0.5, 0.45, brass)
         cub(8, y - 0.5, z + 0.6, 0.7, 0.5, 0.75, steel)
       } else {
@@ -335,6 +349,20 @@ function overlays(horizon) {
         box(a.x - 12, a.y + 1, (24 * o.hp) / o.life, 2, '#ff572d')
       }
     }
+  for (let o of objects)
+    if (o.k === 'trader' && dist(o, p) < 146) {
+      let e = effectOf(o)
+      let a = project(o.x, o.y, (e === 0 ? 13 : e === 4 ? 16 : o.v === 0 && e !== 5 ? 36 : 30) + lift(e))
+      if (
+        a.d > 6 &&
+        a.x > 3 &&
+        a.x < W - 3 &&
+        a.y > 4 &&
+        a.y < H &&
+        depth[floor(a.x) + W * floor(a.y)] < 1 / (a.d - 3)
+      )
+        textAt(visitorTag(o), a.x, a.y, e >= 0 ? brews[e][7] : white, 14)
+    }
   let g = c.createRadialGradient(cx, cy, H * 0.26, cx, cy, hypot(W, H) * 0.6)
   g.addColorStop(0, '#1b162c00')
   g.addColorStop(0.69, '#1b162c09')
@@ -417,9 +445,13 @@ function miniMap() {
       box(x - 1, y - 4, 3, 4, ink)
     } else if (o.k === 'tower') {
       border(x - 2, y - 3, 6, 6, S.relays[o.id] ? '#80ffff' : '#ffbd31')
-    } else if (o.k === 'car' && o !== currentCar()) border(x - 3, y, 7, 4, '#ff6b35')
+    } else if (o.k === 'trader') continue
+    else if (o.k === 'car' && o !== currentCar()) border(x - 3, y, 7, 4, '#ff6b35')
   }
-  for (let o of objects) if (o.k === 'drone') oval(58 + (o.x - p.x) / 6, 58 + (o.y - p.y) / 6, 2, 2, '#ed3627')
+  for (let o of objects)
+    if (o.k === 'trader') border(56 + (o.x - p.x) / 6, 55 + (o.y - p.y) / 6, 6, 6, amethyst)
+  for (let o of objects)
+    if (o.k === 'drone') oval(58 + (o.x - p.x) / 6, 58 + (o.y - p.y) / 6, 2, 2, '#ed3627')
   if (S.way) {
     let z = min(1 / 6, 49 / dist(p, S.way))
     oval(58 + (S.way.x - p.x) * z, 58 + (S.way.y - p.y) * z, 4, 4, gold)

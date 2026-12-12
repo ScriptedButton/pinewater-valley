@@ -274,8 +274,13 @@ function actionHint(o) {
   if (!o) return ''
   if (o.k === 'station') return o.title
   if (isRoom(o)) return (inRoom(o, p.x, p.y) ? 'Leave ' : 'Enter ') + roomNames[o.k].toLowerCase()
-  if (o.k === 'plot')
-    return o.crop == null ? 'Plant' : o.grow >= times[o.crop] ? 'Harvest' : !o.wet ? 'Water' : 'Check crop'
+  if (o.k === 'trader') return 'Talk to ' + villagers[o.v][0]
+  if (o.k === 'plot') {
+    if (o.crop == null) return 'Plant'
+    if (o.grow >= times[o.crop])
+      return 'Harvest · ' + gradeName(cuttingInfo(o).grade) + ' ' + cropName(o.crop)
+    return (!o.wet ? 'Water' : 'Check') + ' ' + cropName(o.crop) + (o.charm ? ' ✦' : '')
+  }
   return objActions[o.k] || ''
 }
 function aimAtGround(x = cx, y = cy) {
@@ -311,7 +316,7 @@ function tapView(u, v) {
     shoot(Pt(a.x, a.y - 12))
     return
   }
-  if (slot === 5) {
+  if (slot === 5 || slot === 6) {
     useTool()
     return
   }

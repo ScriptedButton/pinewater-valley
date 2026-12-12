@@ -11,6 +11,6 @@
     "prettier": "^3.5.0"
   },
   "scripts": {
-    "test": "node tests/gameplay.cjs && node tests/cameras.cjs"
+    "test": "node tests/gameplay.cjs && node tests/cameras.cjs && node tests/magic.cjs"
   }
 }

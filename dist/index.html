@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#19202b" />
     <title>Pinewater Valley</title>
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="magic.css" />
   </head>
   <body>
     <canvas id="world" aria-label="Pinewater Valley game world"></canvas>
@@ -20,10 +21,15 @@
         <div id="gauges">
           <div class="bar"><i id="hp"></i><span id="hpt"></span><b data-icon="heart"></b></div>
           <div class="bar"><i id="en"></i><span id="ent"></span><b data-icon="bolt"></b></div>
+          <button class="bar" data-do="magic" aria-label="Mana and grimoire">
+            <i id="mp"></i><span id="mpt"></span><b data-icon="mana"></b>
+          </button>
         </div>
       </div>
       <div id="wallet">
-        <button class="panel" id="funds" data-do="bag"><b data-icon="coin"></b><span id="coins"></span></button>
+        <button class="panel" id="funds" data-do="bag">
+          <b data-icon="coin"></b><span id="coins"></span>
+        </button>
         <button class="panel" id="swapView" data-do="camera" aria-keyshortcuts="V">
           <svg viewBox="0 0 20 16" width="22" height="18" aria-hidden="true" shape-rendering="crispEdges">
             <path fill="#ffcf5d" d="M6 0h8v2h5v2h1v10h-1v2H1v-2H0V4h1V2h5z" />
@@ -57,7 +63,9 @@
           <button class="panel" data-do="journal" id="clock">
             <b id="weather"></b><span><small id="day"></small><span id="hour"></span></span>
           </button>
-          <button id="pause" data-do="pause" class="panel" aria-label="Pause and settings"><i></i><i></i></button>
+          <button id="pause" data-do="pause" class="panel" aria-label="Pause and settings">
+            <i></i><i></i>
+          </button>
         </div>
         <button id="radar" aria-label="Open map" data-do="map">
           <canvas id="mini" width="116" height="116"></canvas><em>N</em><kbd>M</kbd>
@@ -69,7 +77,9 @@
       <div id="bar"></div>
       <div id="quick">
         <button data-do="bag" class="slot" aria-label="Inventory"><b data-icon="bag"></b><kbd>I</kbd></button
-        ><button data-do="journal" class="slot" aria-label="Journal"><b data-icon="book"></b><kbd>J</kbd></button>
+        ><button data-do="journal" class="slot" aria-label="Journal">
+          <b data-icon="book"></b><kbd>J</kbd>
+        </button>
       </div>
       <div id="routeHud"></div>
       <div id="msg" role="status"></div>
@@ -99,6 +109,10 @@
     <script src="world.js"></script>
     <script src="play.js"></script>
     <script src="valley.js"></script>
+    <script src="magic.js"></script>
+    <script src="alchemy.js"></script>
+    <script src="wizard-art.js"></script>
+    <script src="grimoire.js"></script>
     <script src="spaces.js"></script>
     <script src="engine.js"></script>
     <script src="models.js"></script>
