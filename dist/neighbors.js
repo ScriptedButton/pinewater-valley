@@ -181,7 +181,7 @@ const neighbors = [
     favorite: 'fish',
     present: { fish: 3 },
     token: 'A bright river float',
-    perk: 'Your fishing window is wider.',
+    perk: 'Your line withstands more tension.',
     hint: 'One good fish makes a whole pot of chowder.',
     loved: 'Look how silver it is. Dinner’s on me.',
     rain: 'The river keeps trying to climb out of its bed.',

@@ -59,7 +59,12 @@ const upgrades = {
   engine: ['Trail engine', 'car01', 'Drive faster on all surfaces.', { ore: 5, core: 1, coin: 90 }],
   rifle: ['Arc rifle', 'gun', 'Stronger shots against rogue machines.', { ore: 5, core: 2, coin: 75 }],
   farm: ['Rich compost', 'hoe', 'Shorten all growing times.', { wheat: 5, carrot: 3, coin: 55 }],
-  angler: ['River charm', 'rod', 'Improve rare catches.', { fish: 4, ore: 2, coin: 65 }],
+  angler: [
+    'River charm',
+    'rod',
+    'More rare fish, stronger line and bigger hauls.',
+    { fish: 4, ore: 2, coin: 65 },
+  ],
   armor: ['Storm jacket', 'heart', 'Reduce damage from drones.', { core: 3, ore: 4, coin: 95 }],
 }
 const story = [
@@ -728,34 +733,6 @@ function shoot(pt) {
     })
   sound('shot')
 }
-function catchFish() {
-  if (!fishing) {
-    let d = abs(p.x - river(p.y, round((p.x - 194) / GRID))) - width(p.y)
-    if (d > 54) {
-      say('Stand on a bridge or close to a riverbank')
-      return
-    }
-    fishing = { t: 0, m: 0.26 + Math.random() * 0.48, loc: 0 }
-    sound('water')
-    updateBar()
-  } else {
-    let win = abs(fishing.loc - fishing.m) < fishingWindow()
-    if (win) {
-      let n = 1 + floor(Math.random() * (1 + up('angler')))
-      inc('fish', n, 16)
-      inv.fish += n
-      let extra = Math.random() < 0.15 + up('angler') * 0.1 ? reward({ core: 1 }) : ''
-      let fish = catchSpecies()
-      say(fish + '  ·  +' + n + ' trout ' + extra)
-      sound('win')
-    } else {
-      say('It got away!')
-      sound('water')
-    }
-    fishing = null
-    updateBar()
-  }
-}
 function useTool(pt = null, explicit = false) {
   if (mode || wait > 0) return
   S.tutorial = false
@@ -816,6 +793,10 @@ function simulate(dt) {
   cool -= dt
   saveTimer += dt
   if (saveTimer > 9) save()
+  if (fishing) {
+    advanceFishing(dt)
+    return
+  }
   updateLook(dt)
   let side = stickX + Number(!!keys.d) - Number(!!keys.a)
   let forward = -stickY + Number(!!keys.w) - Number(!!keys.s)
@@ -913,14 +894,6 @@ function simulate(dt) {
   if (trail < elapsed && moving) {
     trail = elapsed + (car ? 0.09 : 0.25)
     if (terrain(p.x, p.y).path < 0) burst(p.x, p.y - 1, '#ffe1a4', car ? 4 : 1)
-  }
-  if (moving && fishing) {
-    fishing = null
-    updateBar()
-  }
-  if (fishing) {
-    fishing.t += dt
-    fishing.loc = 0.5 - 0.5 * cos(fishing.t * 3.4)
   }
   if (hold && [1, 2, 3].includes(slot) && !car && !ghost && wait <= 0) useTool(autoAim ? null : mouse)
   if (!S.tutorial || moving || S.time > 3) tickWorld(dt)

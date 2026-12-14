@@ -12,6 +12,6 @@
   },
   "scripts": {
     "dev": "node scripts/dev.js --open",
-    "test": "node tests/gameplay.cjs && node tests/cameras.cjs && node tests/magic.cjs && node tests/neighbors.cjs && node tests/ranch.cjs"
+    "test": "node tests/gameplay.cjs && node tests/cameras.cjs && node tests/magic.cjs && node tests/neighbors.cjs && node tests/ranch.cjs && node tests/fishing.cjs"
   }
 }

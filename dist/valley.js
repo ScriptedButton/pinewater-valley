@@ -1,7 +1,11 @@
 // Side activities and home improvements
 const arms = [
   ['Ranger rifle', 'A balanced all-rounder. Your first companion in the wild.', {}],
-  ['Comet scattergun', 'Five sparks in a short arc. Good for crowded towers.', { coin: 260, core: 3, ore: 5 }],
+  [
+    'Comet scattergun',
+    'Five sparks in a short arc. Good for crowded towers.',
+    { coin: 260, core: 3, ore: 5 },
+  ],
   ['Prism carbine', 'Fast, bright pulses for the quick blue scouts.', { coin: 540, core: 7, ore: 6 }],
 ]
 const fishNames = [
@@ -12,10 +16,7 @@ const fishNames = [
   ['Fir trout', 'Forest trout', 'Midnight trout', 'Emerald queen'],
 ]
 const conditions = ['Day or night', 'Daylight', 'Night', 'Rare · any time']
-function catchSpecies() {
-  let b = region(p.x, p.y).b,
-    r = Math.random(),
-    z = r < 0.05 + up('angler') * 0.025 + (raining() ? 0.08 : 0) ? 3 : r < 0.51 ? (night > 0.5 ? 2 : 1) : 0
+function catchSpecies(b, z) {
   let name = fishNames[b][z],
     k = b * 4 + z
   S.catchLog ||= {}
@@ -157,9 +158,15 @@ function extraMenu(m) {
             l
               .map((n, i) =>
                 row(
-                  'fish',
+                  S.catchLog?.[b * 4 + i] ? 'trout' + (b * 4 + i) : 'fish',
                   S.catchLog?.[b * 4 + i] ? n : 'Unknown',
-                  conditions[i] + ' · ' + (S.catchLog?.[b * 4 + i] || 0) + ' caught',
+                  conditions[i] +
+                    ' · ' +
+                    (S.catchLog?.[b * 4 + i] || 0) +
+                    ' caught' +
+                    (Number.isFinite(S.fishBest?.[b * 4 + i])
+                      ? ' · Best ' + S.fishBest[b * 4 + i] + ' cm'
+                      : ''),
                 ),
               )
               .join(''),

@@ -104,7 +104,19 @@
         ><button id="interact" aria-label="Interact" data-do="act"><b data-icon="hand"></b></button>
       </div>
       <button id="cancel" data-do="cancel" class="panel">Done</button>
-      <div id="fishing"></div>
+      <div id="fishing" hidden>
+        <section class="panel" role="dialog" aria-label="River fishing">
+          <div class="fishTitle"><span id="fishName"></span><button id="fishExit">Done</button></div>
+          <canvas id="pool" width="288" height="144" aria-label="Underwater view"></canvas>
+          <div id="fishMeter">
+            <span id="strainLabel">Tension</span>
+            <div><i id="strain"></i></div>
+            <span id="lineOut"></span>
+          </div>
+          <div id="fishCue" role="status"></div>
+          <div class="fishControls"><button id="depth"></button><button id="wind"></button></div>
+        </section>
+      </div>
     </div>
     <div id="cover" hidden>
       <section id="menu" class="panel" role="dialog" aria-modal="true">
@@ -133,6 +145,7 @@
     <script src="engine.js"></script>
     <script src="models.js"></script>
     <script src="classic.js"></script>
+    <script src="fishing.js"></script>
     <script src="ui.js"></script>
     <script src="render.js"></script>
   </body>

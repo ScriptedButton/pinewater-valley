@@ -41,6 +41,7 @@ function switchCamera() {
   save()
 }
 function updateBar() {
+  $('fishing').hidden = !fishing
   document.body.classList.toggle('classic', classic)
   let name = classic ? 'Switch to 3D first person' : 'Switch to classic 2D'
   $('swapView').setAttribute('aria-label', name)
@@ -82,7 +83,7 @@ function updateBar() {
       ? 'Reel'
       : iconHTML(slot === 6 ? 'wand' : toolArt[slot])
   $('interact').style.display = slot === 0 || currentCar() ? 'none' : ''
-  $('cancel').classList.toggle('on', !!(ghost || fishing))
+  $('cancel').classList.toggle('on', !!ghost)
   $('world').style.cursor = slot === 2 || ghost ? 'crosshair' : classic ? 'pointer' : 'grab'
   hud()
 }
@@ -200,16 +201,6 @@ function hud() {
                     : '',
   )
   setText('routeHud', S.route ? 'Parcel to ' + S.route.name + ' · ' + ceil(S.route.end - S.time) + 's' : '')
-  if (fishing) {
-    $('fishing').innerHTML =
-      'Reel inside the green zone<div><i style="left:' +
-      (fishing.m - fishingWindow()) * 100 +
-      '%;width:' +
-      200 * fishingWindow() +
-      '%"></i><i style="width:4px;background:white;left:' +
-      fishing.loc * 100 +
-      '%"></i></div>'
-  } else if ($('fishing').innerHTML) $('fishing').innerHTML = ''
 }
 let audio,
   master,
@@ -329,6 +320,7 @@ function useUnlockedLook() {
   if (freeLook && !document.pointerLockElement) previousPointer = null
 }
 function release() {
+  if (fishing) fishing.held = false
   releaseLook()
   stopPath()
   stickX = stickY = 0
@@ -336,6 +328,25 @@ function release() {
   keys = {}
   $('stick').style.transform = 'none'
 }
+$('fishExit').onclick = finishCast
+$('depth').onclick = () => changeDepth()
+$('pool').onpointerdown = (e) => {
+  if (fishing?.phase === 'choose') {
+    const rect = e.currentTarget.getBoundingClientRect()
+    changeDepth(e.clientY - rect.top < rect.height * 0.59 ? 'arrowup' : 'arrowdown')
+  }
+}
+$('wind').onpointerdown = (e) => {
+  e.preventDefault()
+  e.currentTarget.setPointerCapture(e.pointerId)
+  reelDown()
+}
+$('wind').onlostpointercapture =
+  $('wind').onpointercancel =
+  $('wind').onpointerup =
+    () => {
+      if (fishing) fishing.held = false
+    }
 function startUse(e) {
   e.preventDefault()
   if (mode) return
@@ -494,6 +505,13 @@ window.addEventListener('keydown', (e) => {
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault()
   if (e.repeat) return
   if (k === 'v') return switchCamera()
+  if (fishing && !mode) {
+    if (k === 'escape') finishCast()
+    if (k === 'arrowup' || k === 'arrowdown' || k === 'd') changeDepth(k)
+    if (k === ' ') reelDown()
+    if (k === 'p') openMenu('pause')
+    return
+  }
   if (k === 'l' || (k === 'escape' && freeLook)) return toggleLook()
   if (k === 'escape' || k === 'p') {
     if (mode) closeMenu()
@@ -534,7 +552,10 @@ window.addEventListener('keydown', (e) => {
 })
 window.addEventListener('keyup', (e) => {
   delete keys[e.key.toLowerCase()]
-  if (e.key === ' ') hold = false
+  if (e.key === ' ') {
+    hold = false
+    if (fishing) fishing.held = false
+  }
 })
 window.addEventListener('blur', () => {
   release()
@@ -805,7 +826,7 @@ function openMenu(m, keep = false) {
       [
         'rod',
         'Fishing',
-        'Cast from a riverbank or bridge. Tap again when the marker reaches green. Walking cancels the catch.',
+        'Cast from a riverbank or bridge. Choose a fish with ↑ or ↓. Hold Space or the reel button to hook it. Let go during runs and when tension rises, then reel again. Esc packs up. Rain brings rare fish.',
       ],
       [
         'mail',
@@ -1375,6 +1396,11 @@ $('upload').onchange = async (e) => {
     if (
       s.v !== 4 ||
       !validMagic(s.magic) ||
+      (s.fishBest !== undefined &&
+        (!s.fishBest ||
+          typeof s.fishBest !== 'object' ||
+          Array.isArray(s.fishBest) ||
+          Object.values(s.fishBest).some((v) => !Number.isSafeInteger(v) || v < 1 || v > 90))) ||
       !validAlmanac(s.almanac) ||
       !validRanch(s.ranch) ||
       ['milk', 'wool', 'hay'].some(

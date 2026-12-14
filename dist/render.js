@@ -494,6 +494,7 @@ function loop(now) {
     }
     if (!mode) simulate(dt)
     paint()
+    if (fishing) paintFishing()
     if (now - lastHUD > 100) {
       hud()
       miniMap()

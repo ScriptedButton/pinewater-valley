@@ -12,6 +12,12 @@ Open the envelope by the clock or press **N**. Read Granddad’s note, check tom
 - **Gifts and stories** start with a daily chat and a gift. Try petting the farm dog, then give the flower to Bea. Favorites count for two hearts and birthdays double a gift’s value. At two hearts, choose how a story ends. Check **Post** the next day for a letter and parcel, then visit at six hearts for a keepsake.
 - **Riverlights** takes place at the bridge east of the farm from 7 PM until midnight on days 1 and 5 of every season. From the farm, on foot and outside, you can skip ahead to the gathering. Tap the bells or press 1–5 in the sequence shown. The tune changes with the seasons and the choices you made with each neighbor. Mistakes cost nothing. Finish once each festival night for stardust and a lantern release.
 
+## River fishing
+
+Equip the rod with **6** at a riverbank or bridge and press **Space** or use the rod. Tap a fish or use **↑ / ↓** to set your depth. Hold **Space** or the reel button to hook it. Release at the orange warning, then reel again when the run ends. Leaving the hook slack for too long loses the catch. Press **Esc** or **Done** to leave.
+
+Each district has four species. Look at night for different markings and in rain for a better chance of a crowned fish. The River charm and Koa’s keepsake help with tension. The Fish log records your longest catch of each species. The world clock pauses while you fish.
+
 ## Farm life
 
 Press **K** for farm goals or **J** for the radio story. In Farm Goals you can choose which to track. New farms start with farm goals. Existing almanac saves keep the story tracker. If only one has a reward waiting, the panel points to it.

@@ -376,8 +376,7 @@ kbd {
 #hint,
 #special,
 #msg,
-#pop,
-#fishing {
+#pop {
   left: 50%;
   transform: translateX(-50%);
   max-width: 90vw;
@@ -392,8 +391,7 @@ kbd {
 #hint:empty,
 #msg:empty,
 #special:empty,
-#pop:empty,
-#fishing:empty {
+#pop:empty {
   display: none;
 }
 #hint {
@@ -419,21 +417,99 @@ kbd {
   font-size: 32px;
 }
 #fishing {
-  top: 32%;
-  width: min(270px, 70vw);
-  font-size: 20px;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #07172e90;
+  pointer-events: auto;
+  z-index: 2;
 }
-#fishing div {
-  position: relative;
+#fishing [hidden],
+#fishing[hidden] {
+  display: none;
+}
+#fishing section {
+  width: min(610px, 96vw, calc(200dvh - 380px));
+  padding: 12px 15px 15px;
+  font-size: clamp(19px, 4vw, 25px);
+}
+.fishTitle,
+.fishControls,
+#fishMeter {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+}
+#fishName {
+  font-size: 1.12em;
+  color: var(--gold);
+}
+#fishExit,
+#depth {
+  background: #414458;
+  border: 2px solid #716655;
+  border-radius: 6px;
+  padding: 6px 12px;
+}
+#pool {
   width: 100%;
-  height: 14px;
-  background: #90404a;
+  display: block;
+  border: 2px solid var(--deep);
+  margin: 8px 0;
+  touch-action: none;
 }
-#fishing i {
+#fishMeter > div {
+  flex: 1;
+  background: #15172b;
+  border: 2px solid #101124;
   height: 14px;
-  position: absolute;
-  background: #77c352;
-  top: 0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+#strain {
+  display: block;
+  height: 100%;
+}
+#lineOut {
+  min-width: 54px;
+  text-align: right;
+}
+#fishCue {
+  text-align: center;
+  margin: 10px 0;
+  color: #fff0be;
+}
+#wind {
+  flex: 1;
+  color: #162c31;
+  text-shadow: none !important;
+  background: #72e3af;
+  border-radius: 6px;
+  box-shadow: inset 0 -4px #309177;
+  padding: 11px 0;
+}
+#wind.danger {
+  background: #ff966b;
+  box-shadow: inset 0 -4px #be573d;
+}
+@media (max-height: 470px) {
+  #fishing section {
+    width: min(96vw, calc(200dvh - 270px));
+    font-size: 19px;
+    padding: 7px 10px;
+  }
+  #pool {
+    margin: 3px 0;
+  }
+  #fishCue {
+    margin: 5px 0;
+  }
+  #fishExit,
+  #depth,
+  #wind {
+    padding: 5px 10px;
+  }
 }
 #pad,
 #actions,

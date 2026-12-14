@@ -38,6 +38,7 @@ function groundObjects() {
     if (X > camX + worldW || X + C < camX || Y > camY + worldH || Y + C < camY) continue
     c.drawImage(a.g || (a.g = drawGround(X, Y)), X, Y)
   }
+  riverShoals()
   for (let y = camY - 6; y < camY + worldH; y += 3) {
     let i = round((p.x - 194) / GRID),
       rx = river(y, i),

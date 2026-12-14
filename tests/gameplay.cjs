@@ -45,6 +45,7 @@ const src = [
   'ranch',
   'engine',
   'models',
+  'fishing',
 ]
   .map((k) => fs.readFileSync('dist/' + k + '.js', 'utf8'))
   .join('\n')
@@ -90,7 +91,7 @@ for(let i=0;i<300;i++){
 }
 hold=false;console.log('Cleared',stat('kills'),'crystals',inv.core,'ammo',inv.gun)
 assert(stat('kills')>=4);inv.ore=4;target=z;restoreTower();assert(S.relays[z.id]);closeMenu();tickWorld(660);step(.1);assert(!objects.some(o=>o.base===z.id))
-reset();p.x=206;p.y=12;catchFish();assert(fishing);fishing.loc=fishing.m;catchFish();assert(inv.fish>0)
+reset();p.x=206;p.y=12;catchFish();assert(fishing);reelDown();for(let i=0;i<600&&fishing.phase!=='landed';i++){fishing.held=!fishing.running;simulate(1/30)}assert(inv.fish>0);finishCast()
 reset();startRoute(0);assert(S.route);let dest=S.route;getIn(S.cars[0]);p.x=dest.x;p.y=dest.y;updateRoute();assert(stat('routes')===1)
 // Both developer-authored and built rooms must have open, traversable entrances.
 for(const k of Object.keys(roomNames)){
