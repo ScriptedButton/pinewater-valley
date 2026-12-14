@@ -164,6 +164,7 @@ function readSave() {
   } catch {}
   return fresh()
 }
+let onlineFarm = null
 let S = readSave(),
   chunks = new Map(),
   p = S,

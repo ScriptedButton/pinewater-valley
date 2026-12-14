@@ -346,3 +346,75 @@
     grid-template-columns: 1fr;
   }
 }
+
+#studio .voices, #studio .transport, #studio .tracks > div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+#studio .voices button { flex: 1; }
+#studio .transport small { flex: 1; text-align: center; }
+#studio .transport strong { font: 22px Jersey; }
+#studio .transport button:first-child { color: #ffaf9c; }
+#studio .transport button.recording { background: #ad4349; color: white; border-color: #ffaf9c; }
+#studio .ivories {
+  position: relative;
+  display: flex;
+  height: clamp(115px, 22dvh, 178px);
+  border: 4px solid #151824;
+  border-radius: 9px;
+  touch-action: none;
+}
+#studio .ivories button {
+  flex: 1;
+  height: 100%;
+  padding: 0 0 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  background: linear-gradient(#d5bfa1, #fff4da 50%);
+  box-shadow: inset 0 -5px #c6a780;
+  border: 1px solid #4f4141;
+  color: #463747;
+  border-radius: 0 0 5px 5px;
+  touch-action: none;
+}
+#studio .ivories .sharp {
+  position: absolute;
+  transform: translateX(-50%);
+  width: 8.5%;
+  height: 59%;
+  background: linear-gradient(#151824, #383849);
+  color: #fff5da;
+  box-shadow: inset 0 -5px #141421, 0 3px 3px #26213855;
+  border-color: #151824;
+}
+#studio .ivories button.down {
+  background: #ffcb70;
+  box-shadow: inset 0 5px #eba24e;
+  color: #362736;
+}
+#studio .ivories span { font: bold 12px Nunito; opacity: .7; pointer-events: none; }
+#studio p { font-size: 14px; margin: 10px 0 18px; }
+#studio input { min-width: 0; margin: 0; }
+#studio .playing input { border-color: #ffcb70; }
+@media(max-width: 500px) {
+  #studio button { padding: 5px 7px; font-size: 18px; }
+  #studio .ivories .sharp { font-size: 16px; }
+  #studio .transport small { font-size: 12px; }
+}
+.invite {
+  color: #8df8df;
+  letter-spacing: 3px;
+  user-select: text;
+}
+#farmerName, #farmCode, #farmChat {
+  box-sizing: border-box;
+  display: block;
+}
+#farmCode {
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}

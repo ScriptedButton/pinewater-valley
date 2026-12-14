@@ -278,6 +278,12 @@ function drawLayer(car, reflection) {
       vehicle(o)
     } else detail(o, r)
   }
+  for (const a of onlineFarm?.players || []) {
+    if (dist(a, p) > 410 || !visible(a.x, a.y, 28)) continue
+    model(a.x, a.y, a.walking ? abs(sin(elapsed * 10)) : 0, a.angle - PI / 2)
+    if (a.car) vehicle({ model: 0 })
+    else person(0, 0, '#329e98')
+  }
   if (!reflection) for (let a of area) grass(a)
   buildMark()
   for (let r of rounds) {
@@ -292,6 +298,10 @@ function drawLayer(car, reflection) {
   lampGlow()
 }
 function overlays(horizon) {
+  for (const a of onlineFarm?.players || []) {
+    const tag = project(a.x, a.y, 29)
+    if (tag.d > 4 && tag.d < 320) textAt(a.name, tag.x, tag.y, '#80fff1', 16)
+  }
   if (!insideBuilding()) {
     seasonalBreeze(0, 0, W, H)
     if (rainy && season() !== 3) {
@@ -446,6 +456,10 @@ function miniMap() {
     if (o.k === 'drone') oval(58 + (o.x - p.x) / 6, 58 + (o.y - p.y) / 6, 2, 2, '#ed3627')
     else if ((o.k === 'animal' && !o.wild) || o.k === 'pet')
       box(57 + (o.x - p.x) / 6, 57 + (o.y - p.y) / 6, 2, 2, o.k === 'pet' ? '#ffa24a' : white)
+  for (const a of onlineFarm?.players || []) {
+    const scale = min(1 / 6, 49 / dist(p, a))
+    oval(58 + (a.x - p.x) * scale, 58 + (a.y - p.y) * scale, 4, 4, '#5ffff3')
+  }
   if (S.way) {
     let z = min(1 / 6, 49 / dist(p, S.way))
     oval(58 + (S.way.x - p.x) * z, 58 + (S.way.y - p.y) * z, 4, 4, gold)
@@ -487,6 +501,7 @@ let last = performance.now(),
 function loop(now) {
   let dt = clamp((now - last) / 1000, 0.001, 0.15)
   last = now
+  if (onlineFarm) moveFriends(dt)
   if (!mode && !document.hidden) {
     while (dt > 0.042 && !mode) {
       simulate(0.042)

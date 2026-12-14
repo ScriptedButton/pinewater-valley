@@ -256,7 +256,7 @@ function sound(k) {
   } else tone(k === 'pluck' ? 665 : 445, 0.14, 0.13, 'triangle', k === 'pluck' ? 944 : 531)
 }
 function audioFrame(dt) {
-  if (!audio || !S.sound || document.hidden) return
+  if (mode === 'studio' || !audio || !S.sound || document.hidden) return
   nextNote -= dt
   if (nextNote > 0) return
   if (currentCar()) tone(42 + velocity * 0.29, 0.52, 0.059, 'triangle', 38 + velocity * 0.31)
@@ -499,11 +499,17 @@ window.addEventListener(
   { capture: true },
 )
 window.addEventListener('keydown', (e) => {
+  if (mode === 'studio') {
+    if (e.key === 'Escape') closeMenu()
+    else if (e.target.tagName !== 'INPUT' && !e.ctrlKey && !e.metaKey && !e.altKey) studio.key(e)
+    return
+  }
   if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return
   let k = e.key.toLowerCase()
   wakeAudio()
   if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault()
   if (e.repeat) return
+  if (k === 'o' && !fishing) return mode === 'coop' ? closeMenu() : openMenu('coop')
   if (k === 'v') return switchCamera()
   if (fishing && !mode) {
     if (k === 'escape') finishCast()
@@ -521,6 +527,7 @@ window.addEventListener('keydown', (e) => {
   }
   if (mode === 'songs' && /^[1-5]$/.test(k)) return doAction('bell:' + k)
   let m = {
+    t: 'studio',
     n: 'today',
     g: 'magic',
     7: 'magic',
@@ -551,6 +558,7 @@ window.addEventListener('keydown', (e) => {
   if (k === 'q') eat()
 })
 window.addEventListener('keyup', (e) => {
+  if (mode === 'studio') studio.lift(e.code)
   delete keys[e.key.toLowerCase()]
   if (e.key === ' ') {
     hold = false
@@ -558,11 +566,13 @@ window.addEventListener('keyup', (e) => {
   }
 })
 window.addEventListener('blur', () => {
+  if (mode === 'studio') studio.stop()
   release()
   save()
 })
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
+    if (mode === 'studio') studio.stop()
     release()
     save()
     if (!mode && !S.tutorial) openMenu('pause')
@@ -607,6 +617,7 @@ const headerNames = {
   routes: 'Courier runs',
   decor: 'Furnishings',
   profile: 'Ranger record',
+  coop: 'Multiplayer',
   pause: 'Pinewater Valley',
   bag: 'Backpack',
   journal: 'Field journal',
@@ -633,7 +644,7 @@ const navGroups = [
   { farm: 'Farm', ranch: 'Animals', ship: 'Shipping', build: 'Build' },
   { bag: 'Bag', craft: 'Craft', profile: 'Ranger', seeds: 'Seeds' },
   { journal: 'Story', farm: 'Farm', jobs: 'Jobs', records: 'Radio', guide: 'Guide' },
-  { pause: 'Options', guide: 'Guide', save: 'Saves' },
+  { pause: 'Options', coop: 'Co-op', guide: 'Guide', save: 'Saves' },
   { market: 'Sell', supply: 'Buy', jobs: 'Jobs', routes: 'Runs' },
   { map: 'Map', travel: 'Travel' },
   arcanePages,
@@ -687,6 +698,7 @@ function price(k) {
   return round(values[k] * (0.82 + hash(a.i + day(), a.j, Object.keys(values).indexOf(k) + 62) * 0.55))
 }
 function closeMenu() {
+  if (mode === 'studio') studio.stop()
   if (mode === 'build' && !ghost && slot === 4) slot = 0
   mode = ''
   marketOpen = false
@@ -702,6 +714,7 @@ function locationLabel() {
   return dist(p, a) < 173 ? a.name : districts[a.b]
 }
 function openMenu(m, keep = false) {
+  if (mode === 'studio') studio.stop()
   let prev = mode,
     scroll = keep ? $('body').scrollTop : 0
   if (m !== 'build' && slot === 4 && !ghost) slot = 0
@@ -736,6 +749,7 @@ function openMenu(m, keep = false) {
       : Object.hasOwn(ranchPages, m)
         ? ranchPages[m]()
         : extraMenu(m)
+  if (m === 'coop') html = coopPage()
   if (m === 'pause') {
     html = card(
       locationLabel(),
@@ -746,6 +760,7 @@ function openMenu(m, keep = false) {
         level() +
         '<br>Progress saves automatically in this browser.',
       btn('close', 'Resume', 'primary') +
+        btn('coop', onlineFarm ? 'Room ' + onlineFarm.code : 'Multiplayer · O') +
         btn('saveNow', 'Save now') +
         btn('full', document.fullscreenElement ? 'Exit full screen' : 'Full screen'),
     )
@@ -772,7 +787,7 @@ function openMenu(m, keep = false) {
       'bolt',
       'Sound',
       'Gentle music and game effects.',
-      btn('sound', S.sound ? 'Sound on' : 'Muted') + btn('music', S.noMusic ? 'Music off' : 'Music on'),
+      btn('sound', S.sound ? 'Sound on' : 'Muted') + btn('music', S.noMusic ? 'Music off' : 'Music on') + btn('studio', '♫ Music room · T'),
     )
     html += row(
       'hand',
@@ -1214,6 +1229,8 @@ function openMenu(m, keep = false) {
   }
   $('body').innerHTML = html
   $('body').scrollTop = scroll
+  if (m === 'coop') roster()
+  if (m === 'studio') studio.mount()
   if (m === 'map') setupAtlas()
   hud()
 }
@@ -1395,6 +1412,7 @@ $('upload').onchange = async (e) => {
       schema = fresh()
     if (
       s.v !== 4 ||
+      !studio.valid(s.songbook) ||
       !validMagic(s.magic) ||
       (s.fishBest !== undefined &&
         (!s.fishBest ||
@@ -1469,6 +1487,9 @@ $('upload').onchange = async (e) => {
 function doAction(command) {
   let [k, v] = command.split(':'),
     i = Number(v)
+  if (k.startsWith('mp')) return coopAction(k, v)
+  if (onlineFarm && ['reset', 'accept', 'import', 'dismantle'].includes(k))
+    return say('Return to solo to use this option')
   if (k === 'slot6') return openMenu('magic')
   if (valleyAction(k, i) || wizardAction(k, i) || extraAction(k, v, i) || ranchAction(k, v, i)) return
   if (k.startsWith('slot')) return select(Number(k.slice(4)))
@@ -1538,7 +1559,7 @@ function doAction(command) {
     S.way = null
     damage = 2
     rounds = []
-    tickWorld(15)
+    if (!onlineFarm) tickWorld(15)
     return closeMenu()
   }
   if (k === 'claim') return claim()

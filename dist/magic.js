@@ -145,7 +145,17 @@ function addCutting(i, g, n = 1) {
   q.cuttings[g] = (q.cuttings[g] || 0) + n
   q.best = max(g, q.best)
 }
-function harvestMagic(o, quiet = false, info = cuttingInfo(o)) {
+function harvestMagic(o, quiet = false, info = cuttingInfo(o), granted = false) {
+  if (onlineFarm && !granted) {
+    const plot = { ...o }
+    onlineFarm.rewards.set(id(o.x, o.y), () => harvestMagic(plot, quiet, info, true))
+    o.crop = null
+    o.grow = o.wet = 0
+    delete o.sown
+    delete o.echo
+    delete o.charm
+    return info.grade
+  }
   let n = (S.built.some((a) => a.k === 'barn' && dist(a, o) < 180) ? 2 : 1) * (1 + floor(level() / 6))
   let i = o.crop,
     k = crops[i],
@@ -360,6 +370,7 @@ function cast(i) {
     for (let [j, o] of plots.entries()) {
       if (i === 0) {
         o.wet = 1
+        if (onlineFarm) o.boost = true
         o.grow += 45 + 10 * m.wand
       }
       if (i === 1) o.charm = 1

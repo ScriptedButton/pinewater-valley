@@ -254,7 +254,7 @@ function claim() {
 function save() {
   try {
     storeView()
-    localStorage.setItem(SAVE, JSON.stringify(S))
+    localStorage.setItem(onlineFarm?.saveKey || SAVE, JSON.stringify(S))
     saveTimer = 0
     return true
   } catch {
@@ -310,18 +310,20 @@ function tickWorld(dt) {
         (raining() || wells.some((a) => dist(o, a) <= 110) || sprinklers.some((a) => dist(o, a) <= 30))
       )
         o.wet = 1
-      o.grow += dt * (o.wet ? 1 : 0.41) * growth(o.crop)
+      if (onlineFarm && o.at != null && o.rate && !o.boost)
+        o.grow = o.initialGrowth + max(0, S.time - o.at) * o.rate
+      else o.grow += dt * (o.wet ? 1 : 0.41) * growth(o.crop)
     }
 }
 let weSeason = season()
 function sleep(h) {
   let t = h ? 180 : (1860 - (S.clock % 1440)) % 1440 || 1440
   morningNote = ''
-  tickWorld(t / 3)
+  if (!onlineFarm) tickWorld(t / 3)
   S.hp = S.en = 100
   magic().mana = maxMana()
   closeMenu()
-  say(morningNote || (h ? 'Well rested' : 'A new morning in the valley'))
+  say(onlineFarm ? 'Rested · Shared time continues' : morningNote || (h ? 'Well rested' : 'A new morning in the valley'))
   save()
   sound('win')
 }
@@ -362,6 +364,7 @@ function label(x, y, str, col = white) {
   particles.push({ x, y, dx: 0, dy: -18, t: 1.45, str, col })
 }
 function farm(o) {
+  if (onlineFarm?.rewards.has(id(o.x, o.y))) return say("Finishing harvest…")
   if (o.crop != null) {
     let k = crops[o.crop]
     if (o.grow >= times[o.crop]) {

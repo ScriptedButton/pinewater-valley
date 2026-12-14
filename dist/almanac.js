@@ -3,6 +3,7 @@ const valleyTitles = {
   friends: 'Neighbors',
   post: 'Letters',
   songs: 'Riverlights',
+  studio: 'Music room',
   letter: 'From the valley',
   gifts: 'A little something',
   moment: 'A quiet moment',
@@ -459,6 +460,7 @@ function songsBook() {
     '<div class="btns">' +
     button +
     btn('playSong', 'Hear the tune') +
+    btn('studio', 'Music room') +
     (playing ? btn('close', 'Watch the river') : '') +
     '</div>' +
     '<p>' +
@@ -485,6 +487,7 @@ function songsBook() {
 }
 function joinLights() {
   if (!canAttend() || !festivalDay() || almanac().played === day()) return
+  if (onlineFarm && !riverNight()) return say('Meet at the bridge at 7 PM on the shared clock')
   if (!riverNight()) tickWorld((1140 - (S.clock % 1440)) / 3)
   stopPath()
   fishing = ghost = null
@@ -539,6 +542,7 @@ const valleyPages = {
   moment: momentBook,
   pup: dogBook,
   songs: songsBook,
+  studio: () => studio.page(),
 }
 function valleyAction(k, i) {
   switch (k) {

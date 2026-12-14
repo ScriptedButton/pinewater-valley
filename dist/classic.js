@@ -80,6 +80,7 @@ function groundObjects() {
 }
 function drawActor(o) {
   let { x, y, k, v } = o
+  if (k === 'friend') return paintFriend(o, x, y)
   if (o.shake > 0) x += sin(elapsed * 70) * 1.7
   let fade =
     p.y < y - 4 &&
@@ -292,6 +293,7 @@ function paintClassic() {
     o.x > camX - 110 && o.x < camX + worldW + 110 && o.y > camY - 12 && o.y < camY + worldH + 140
   let list = objects.filter((o) => o !== room && visibleSprite(o))
   if (!room && !currentCar()) list.push({ x: p.x, y: p.y, k: 'player' })
+  if (onlineFarm && !room) list.push(...onlineFarm.players.filter(a => !roomAt(a.x, a.y)))
   list.sort((a, b) => a.y - b.y)
   for (let o of list) if (visibleSprite(o)) drawActor(o)
   lighting()
@@ -559,6 +561,7 @@ function drawClassicRoom(o) {
   const actors = fixtures(o)
     .concat(
       { k: 'player', x: p.x, y: p.y },
+      (onlineFarm?.players || []).filter(a => inRoom(o, a.x, a.y)),
       objects.filter((a) => (a.k === 'animal' || a.k === 'pet') && inRoom(o, a.x, a.y)),
     )
     .sort((a, b) => a.y - b.y)
@@ -566,6 +569,7 @@ function drawClassicRoom(o) {
     const xx = round((a.x - o.x) * unit),
       yy = round((a.y - o.y) * unit)
     if (a.k === 'animal' || a.k === 'pet') drawCreature(a, xx, yy, 0.9)
+    else if (a.k === 'friend') paintFriend(a, xx, yy)
     else if (a.k === 'player') {
       oval(xx, yy - 1, 9, 3, '#45262b88')
       flip('hero' + dir + (moving ? floor(walking) % 4 : 0), xx, yy, face < 0, 0.91)

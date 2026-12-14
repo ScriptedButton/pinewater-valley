@@ -1,0 +1,3 @@
+CREATE TABLE valleys (code TEXT PRIMARY KEY, seed INTEGER NOT NULL, born INTEGER NOT NULL, active INTEGER DEFAULT 0, revision INTEGER DEFAULT 0, farm TEXT NOT NULL);
+--> statement-breakpoint
+CREATE TABLE visitors (code TEXT NOT NULL REFERENCES valleys(code) ON DELETE CASCADE, token TEXT NOT NULL, seen INTEGER NOT NULL, pose TEXT NOT NULL, PRIMARY KEY(code,token));

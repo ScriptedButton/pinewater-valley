@@ -1,3 +1,6 @@
+import {database} from "./local-db.mjs"
+import {rooms} from "../worker/rooms.js"
+const db=database()
 // Local dev server for Pinewater Valley. Serves dist/ and reloads the page when
 // a file changes. Stylesheets are swapped in place. The game saves on reload.
 // Usage: npm run dev [-- --open] [-- --port 8080]
@@ -36,6 +39,11 @@ const server = createServer(async (req, res) => {
     path = decodeURIComponent(new URL(req.url, 'http://localhost').pathname)
   } catch {
     return send(res, 400, 'Bad request')
+  }
+  if(path === "/room"){
+    const result=await rooms(new Request("http://localhost/room",{method:req.method,headers:req.headers,body:req.method==="POST"?req:null,duplex:"half"}),db)
+    res.writeHead(result.status,Object.fromEntries(result.headers))
+    return res.end(await result.text())
   }
   if (path === '/__reload') {
     res.writeHead(200, {
